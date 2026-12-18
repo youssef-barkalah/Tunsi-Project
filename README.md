@@ -14,7 +14,7 @@ Runs for **$0**: GitHub Pages + Supabase Free.
 | Public site: home, dictionary + search, entry pages, orthography, research, sources, about | Built; tested in headless Chrome against a mock API |
 | Admin: login, entries + all child records, claim-level sources, publishing, sources, orthography, research, history, backup/restore, account | Built; tested in headless Chrome against a mock API |
 | PWA: manifest, icons, offline app shell | Built; offline shell tested in headless Chrome only |
-| GitHub Pages workflow | Written, **not yet run** |
+| GitHub Pages workflow | Ran successfully (run #2, 2026-12-18). Site is live; see docs/TEST_REPORT.md for what was checked |
 | Passkeys / Face ID | Optional and **experimental; not tested** (needs your iPhone) |
 | Orthography content | **Empty on purpose.** Waiting for your established draft |
 
