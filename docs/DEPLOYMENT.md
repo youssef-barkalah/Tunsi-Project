@@ -60,7 +60,7 @@ A second administrator cannot be created: the table is a one-row singleton and h
    anything from `backups/`. The `.github/workflows/pages.yml` file must be included (it is a
    hidden folder, so make sure it uploaded: check that `.github/workflows` exists in the repo).
 2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
-3. Open the **Actions** tab, wait for "Deploy site to GitHub Pages" to turn green.
+3. Open the **Actions** tab, choose "Deploy site to GitHub Pages" and click **Run workflow** (branch `main`). Deployment is **manual only**: pushing or merging never publishes by itself. Wait for the run to turn green.
 4. Visit `https://youssef-barkalah.github.io/Tunsi-Project/`.
 
 The workflow refuses to publish if it finds a secret key in `web/`
@@ -117,7 +117,7 @@ a recent backup regardless. Never upgrade to avoid this.
 
 ## Maintenance
 
-- **Publishing changes to the site:** upload changed files to GitHub; the workflow redeploys.
+- **Publishing changes to the site:** get the changes into `main` (push or merge), then run the workflow by hand (Actions → Deploy site to GitHub Pages → Run workflow). Nothing publishes until you do.
   When you change any shell file, bump `VERSION` in `web/sw.js` so installed apps refresh.
 - **Schema changes:** add a new numbered file in `supabase/migrations/`, test with
   `bash supabase/tests/run_local.sh`, then apply it in the SQL editor.
