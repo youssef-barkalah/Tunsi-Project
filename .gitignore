@@ -1,0 +1,22 @@
+# Secrets - never commit
+.env
+.env.*
+*.key
+*.pem
+service_role*
+supabase/.temp/
+supabase/.branches/
+
+# Private backups must never go to the public repository
+backups/*
+!backups/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+node_modules/
+
+# Python / test scratch
+__pycache__/
+*.pyc
+*.log

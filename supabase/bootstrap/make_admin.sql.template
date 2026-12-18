@@ -1,0 +1,20 @@
+-- =============================================================================
+-- MANUAL STEP - run ONCE, by you, in the Supabase SQL editor.
+-- Not a migration: it must never run automatically, and the real UUID must
+-- never be committed to the repository.
+--
+-- Before running:
+--   1. Auth settings: DISABLE "Allow new users to sign up".
+--   2. Create your single admin user in Dashboard > Authentication > Users
+--      (or sign in once), then copy that user's UUID.
+--   3. Replace the placeholder below.
+--
+-- The admin_user table allows at most one row (singleton constraint), so a
+-- second administrator cannot be added even by mistake.
+-- =============================================================================
+
+insert into public.admin_user (user_id)
+values ('00000000-0000-0000-0000-000000000000');  -- <- REPLACE with your auth.users id
+
+-- Verify: should return exactly one row.
+select user_id, created_at from public.admin_user;

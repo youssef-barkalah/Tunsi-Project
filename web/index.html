@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tunsi Project: a Tunisian Arabic linguistic archive</title>
+  <meta name="description" content="A public archive documenting, preserving and researching Tunisian Arabic: dictionary, orthography, research and sources.">
+
+  <!-- Content Security Policy: only our own scripts/styles run; the API must be same-origin or *.supabase.co.
+       Defence in depth against XSS: the admin session token lives in browser storage. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src https:; font-src 'self'; connect-src 'self' https://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f6fb" media="(prefers-color-scheme: light)">
+  <meta name="color-scheme" content="light dark">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Tunsi">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">Skip to content</a>
+
+  <header class="site-header" role="banner">
+    <div class="container header-row">
+      <a class="brand" href="#/" aria-label="Tunsi Project home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Tunsi <span>Project</span></span>
+      </a>
+      <nav class="top-nav" aria-label="Main">
+        <a href="#/dictionary" data-nav="dictionary">Dictionary</a>
+        <a href="#/orthography" data-nav="orthography">Orthography</a>
+        <a href="#/research" data-nav="research">Research</a>
+        <a href="#/sources" data-nav="sources">Sources</a>
+        <a href="#/about" data-nav="about">About</a>
+      </nav>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch colour theme" title="Switch colour theme">
+        <span aria-hidden="true">◐</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" role="status" hidden></div>
+
+  <main id="app" class="container" tabindex="-1" aria-live="polite">
+    <p class="muted">Loading…</p>
+    <noscript><p>Tunsi Project needs JavaScript to read the archive.</p></noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>Tunsi Project</strong>
+        <p class="muted small">Documenting, preserving, researching and modernizing Tunisian Arabic. Document before standardizing.</p>
+      </div>
+      <div class="small">
+        <a href="#/about">About &amp; method</a><br>
+        <a href="#/sources">Sources &amp; references</a><br>
+        <a href="#/admin" rel="nofollow">Administrator</a>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="bottom-nav" aria-label="Main (mobile)">
+    <a href="#/" data-nav="home"><span aria-hidden="true">⌂</span>Home</a>
+    <a href="#/dictionary" data-nav="dictionary"><span aria-hidden="true">≡</span>Words</a>
+    <a href="#/orthography" data-nav="orthography"><span aria-hidden="true">Aa</span>Writing</a>
+    <a href="#/research" data-nav="research"><span aria-hidden="true">◈</span>Research</a>
+    <a href="#/sources" data-nav="sources"><span aria-hidden="true">❡</span>Sources</a>
+  </nav>
+
+  <div id="toasts" class="toasts" aria-live="assertive"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
