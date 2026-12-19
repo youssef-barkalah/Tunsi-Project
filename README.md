@@ -16,7 +16,7 @@ Runs for **$0**: GitHub Pages + Supabase Free.
 | PWA: manifest, icons, offline app shell | Built; offline shell tested in headless Chrome only |
 | GitHub Pages workflow | Ran successfully (run #2, 2026-12-18). Site is live; see docs/TEST_REPORT.md for what was checked |
 | Passkeys / Face ID | Optional and **experimental; not tested** (needs your iPhone) |
-| Orthography content | **Empty on purpose.** Waiting for your established draft |
+| Orthography content | **Phase 1 (branch, not live):** v0.3 letters and rules entered as written, all draft. See [docs/PHASE1_ORTHOGRAPHY.md](docs/PHASE1_ORTHOGRAPHY.md) |
 
 Details and exact limits: [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
@@ -63,6 +63,7 @@ bash supabase/tests/run_local.sh
 python3 tests/browser/smoke_test.py
 python3 tests/browser/admin_test.py
 python3 scripts/check_no_secrets.py web
+node tests/node/orthography_test.mjs
 ```
 
 ## Principles

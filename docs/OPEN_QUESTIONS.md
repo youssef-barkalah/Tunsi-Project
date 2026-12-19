@@ -4,10 +4,10 @@ Nothing below has been decided on your behalf.
 
 ## Waiting on you
 
-1. **Orthography draft.** Still not supplied. `orthography_letters` and `orthography_rules` are
-   **empty**. The admin screens let you enter it; new items default to *Unresolved* and *Draft*, so
-   nothing is shown to the public as established until you say so. No alphabet, custom letter or
-   spelling rule exists anywhere in this project.
+1. **Orthography v0.3** was supplied and is entered by migration 0007 (branch `v2/phase1-orthography-foundation`,
+   not yet applied live). Still open, and NOT decided by anyone but you: whether Ħ is one sound or two;
+   the vowel inventory; initial vowels and glottal behaviour; ذ and ض; gemination; the scope of auxiliary C;
+   H's value; whether Ğ and Ɛ become established; where C sorts. See `docs/orthography/DECISIONS.md`.
 2. **Search folding.** Once the alphabet exists, decide how custom letters/diacritics should match
    in search (for example whether a typed plain letter should find its custom form). Today search is
    case-insensitive substring over headwords and alternative spellings only.

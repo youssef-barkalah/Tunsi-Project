@@ -116,9 +116,9 @@ function overviewView(o) {
       stat('Revisions logged', o.revisions, '#/admin/history')),
     h('div', { class: 'card flat stack' },
       h('h2', null, 'Orthography'),
-      h('p', { class: 'muted' }, o.orthography_letters + ' letters and ' + o.orthography_rules + ' rules recorded. ' + o.orthography_unresolved + ' still marked unresolved.'),
+      h('p', { class: 'muted' }, o.orthography_letters + ' letters and ' + o.orthography_rules + ' rules recorded. ' + o.orthography_unresolved + ' not yet established.'),
       o.orthography_letters + o.orthography_rules === 0
-        ? h('div', { class: 'notice info' }, 'Nothing has been entered yet. The alphabet is added by you from the established draft; nothing is pre-filled.') : null,
+        ? h('div', { class: 'notice info' }, 'Nothing has been entered yet.') : null,
       h('a', { class: 'btn small', href: '#/admin/orthography' }, 'Manage orthography')),
     h('p', { class: 'muted small' }, o.last_revision_at ? 'Last change recorded ' + fmtDateTime(o.last_revision_at) + '. ' : 'No changes recorded yet. ',
       'Export a JSON backup regularly: free Supabase projects can be paused after a week of low activity.'));

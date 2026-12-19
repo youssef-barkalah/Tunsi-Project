@@ -86,3 +86,36 @@ python3 tests/browser/smoke_test.py              # public site (needs python pla
 python3 tests/browser/admin_test.py              # admin screens
 python3 scripts/check_no_secrets.py web          # secret scan
 ```
+
+---
+
+## Phase 1 addendum (orthography foundation, 2026-12-19) — branch only, not live
+
+**Executed locally in this session**
+
+| Suite | Result |
+|---|---|
+| `supabase/tests/rls_tests.sql` (migrations 0001–0007 applied) | 59 passed, 0 failed |
+| `supabase/tests/backup_tests.sql` (with the seeded orthography present) | 44 passed, 0 failed |
+| `supabase/tests/orthography_tests.sql` (new) | 39 passed, 0 failed |
+| `tests/node/orthography_test.mjs` (new) | 16 passed |
+| `tests/browser/smoke_test.py` | 43 passed (3 runs) |
+| `tests/browser/admin_test.py` | 27 passed (2 runs) |
+| `scripts/check_no_secrets.py web` | passed |
+
+The new SQL suite checks the seed against v0.3 (27 letters in listed order, S/Ṣ and T/Ț adjacent, exactly
+G J Q S Ṣ T Ț U X established, Ğ and Ɛ only proposed, Ħ unresolved with no sound, no sound for A E I H,
+everything draft and invisible to visitors, re-running the seed adds nothing), special-character
+round-trips, S ≠ Ṣ and T ≠ Ț in search, case-insensitive search for Ħ Ṣ Ț Ğ Ɛ, NFC on save, update and
+search, that look-alikes (Ţ) are kept as typed, and admin-only status changes.
+
+Two deliberate mistakes were introduced to prove the new tests can fail (Ğ silently made established; the
+NFC trigger removed). Each was caught (3 failures each), then reverted.
+
+Test-side defects found and fixed: the browser mock server sorted `sort_order` as text and ignored the
+second sort key (PostgREST does not); a helper could not run an UPDATE inside a sub-select; one old
+browser assertion checked the removed "nothing is pre-filled" notice.
+
+**Needs the real database (not done)** — applying 0006/0007 to the live project, then the live
+permission test and security advisor. **Needs a manual browser/iPhone check** — how the letters look,
+glyph rendering of Ħ Ṣ Ț Ğ Ɛ (no font is bundled yet), and typing a decomposed or look-alike letter.

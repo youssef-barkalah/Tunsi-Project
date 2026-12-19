@@ -12,7 +12,9 @@ export const RULE_CATEGORIES = {
   capitalization: 'Capitalization', loanwords: 'Foreign loanwords', alternative_spellings: 'Common alternative spellings',
   pronunciation: 'Pronunciation', other: 'Other',
 };
-const LETTER_KINDS = { vowel: 'Vowels', consonant: 'Consonants', custom: 'Custom letters', digraph: 'Digraphs', other: 'Other symbols' };
+// The core alphabet is shown as ONE list in alphabet order (S, Ṣ, T, Ț adjacent), not split by kind.
+const CORE_KINDS = ['vowel', 'consonant', 'custom', 'digraph'];
+const LETTER_GROUPS = [['core', 'Core alphabet'], ['auxiliary', 'Auxiliary letter'], ['other', 'Other symbols']];
 
 function examplesList(ex) {
   if (!Array.isArray(ex) || !ex.length) return null;
@@ -25,11 +27,11 @@ export async function orthographyView() {
     db.select('orthography_letters', { order: 'sort_order.asc,glyph.asc' }),
     db.select('orthography_rules', { order: 'sort_order.asc,title.asc' }),
   ]);
-  const anyUnresolved = [...letters.data, ...rules.data].some((r) => r.resolution === 'unresolved');
+  const anyUnresolved = [...letters.data, ...rules.data].some((r) => r.resolution !== 'established');
   const nothing = !letters.data.length && !rules.data.length;
 
-  const letterGroups = Object.entries(LETTER_KINDS).map(([kind, label]) => {
-    const list = letters.data.filter((l) => l.kind === kind);
+  const letterGroups = LETTER_GROUPS.map(([kind, label]) => {
+    const list = letters.data.filter((l) => (kind === 'core' ? CORE_KINDS.includes(l.kind) : l.kind === kind));
     if (!list.length) return null;
     return h('section', null, h('h3', null, label),
       h('div', { class: 'grid cols-4' }, list.map((l) =>
@@ -54,8 +56,8 @@ export async function orthographyView() {
     title: 'Orthography & writing',
     node: h('div', { class: 'stack-lg' },
       h('div', null, h('h1', null, 'Orthography & writing'),
-        h('p', { class: 'muted' }, 'The project’s Latin-based Tounsi writing system. This guide documents decisions that have been made; it does not propose new ones.')),
-      anyUnresolved ? h('div', { class: 'notice' }, h('strong', null, 'Work in progress. '), 'Items marked “Unresolved” are still being decided and are not final.') : null,
+        h('p', { class: 'muted' }, 'The Latin-based writing system of Tunsi. This is a working draft: each item shows its decision status, and only items marked Established are confirmed.')),
+      anyUnresolved ? h('div', { class: 'notice' }, h('strong', null, 'Work in progress. '), 'Items marked Proposed, Provisional, Partially established or Unresolved are not final.') : null,
       nothing ? h('div', { class: 'card flat' }, empty('The orthography documentation has not been published yet.')) : null,
       letters.data.length ? h('div', { class: 'stack' }, h('h2', null, 'Alphabet and sounds'), letterGroups) : null,
       rules.data.length ? h('div', { class: 'stack' }, h('h2', null, 'Conventions'), ruleGroups) : null),

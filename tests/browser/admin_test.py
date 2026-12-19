@@ -136,9 +136,9 @@ def main():
         src = [b for m, t, b in LOG if m == 'POST' and t == 'sources'][-1][0]
         check('sources: created UNPUBLISHED and unassessed by default', src['is_published'] is False and src['reliability'] == 'unassessed', src)
 
-        # ---- orthography (nothing prefilled, unresolved by default)
+        # ---- orthography (new items unresolved + draft by default; notice explains status handling)
         page.goto(base + '#/admin/orthography'); page.wait_for_selector('h2:has-text("Orthography")')
-        check('orthography admin: starts empty and warns nothing is prefilled', 'Nothing entered yet' in page.inner_text('#app') and 'Nothing here is pre-filled' in page.inner_text('#app'))
+        check('orthography admin: empty list message and status notice shown', 'Nothing entered yet' in page.inner_text('#app') and 'Only the owner changes a decision status' in page.inner_text('#app'))
         page.click('button:has-text("+ Add")'); page.wait_for_selector('#f-glyph')
         check('orthography admin: new items default to Unresolved + Draft',
               page.input_value('#f-resolution') == 'unresolved' and page.input_value('#f-status') == 'draft')
