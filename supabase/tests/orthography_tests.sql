@@ -97,13 +97,22 @@ select tunsi_tests.is_true('seed: auxiliary C is partially established, not in t
 select tunsi_tests.is_true('seed: every seeded letter and rule is a DRAFT (nothing public until the owner publishes)',
   $$(select not exists (select 1 from public.orthography_letters where status <> 'draft')
         and not exists (select 1 from public.orthography_rules where status <> 'draft'))$$);
-select tunsi_tests.is_true('seed: 9 rules; 2 established, 4 unresolved, 2 provisional, 1 partially established',
-  $$(select count(*) = 9 and count(*) filter (where resolution='established') = 2
-       and count(*) filter (where resolution='unresolved') = 4 and count(*) filter (where resolution='provisional') = 2
+select tunsi_tests.is_true('seed: 10 rules; 2 established, 5 unresolved, 2 provisional, 1 partially established',
+  $$(select count(*) = 10 and count(*) filter (where resolution='established') = 2
+       and count(*) filter (where resolution='unresolved') = 5 and count(*) filter (where resolution='provisional') = 2
        and count(*) filter (where resolution='partially_established') = 1 from public.orthography_rules)$$);
 select tunsi_tests.is_true('seed: the four open questions are NOT established',
   $$(select bool_and(resolution <> 'established') from public.orthography_rules
-     where title like 'Ħ%' or title like 'Initial vowels%' or title like 'Vowel inventory%' or title like 'Other Arabic-derived%' or title like 'Gemination%' or title like 'Auxiliary letter C%')$$);
+     where title like 'Ħ%' or title like 'Initial vowels%' or title like 'Vowel inventory%' or title like 'Other Arabic-derived%' or title like 'Gemination%' or title like 'Auxiliary letter C%' or title like 'Unspecified letter values%')$$);
+select tunsi_tests.is_true('seed: special letters use the exact code points from the supplied file (section 7.2)',
+  $$(select (select glyph from public.orthography_letters where uppercase = E'\u1E62') = E'\u1E63'
+        and (select glyph from public.orthography_letters where uppercase = E'\u021A') = E'\u021B'
+        and (select glyph from public.orthography_letters where uppercase = E'\u0126') = E'\u0127'
+        and (select glyph from public.orthography_letters where uppercase = E'\u011E') = E'\u011F'
+        and (select glyph from public.orthography_letters where uppercase = E'\u0190') = E'\u025B')$$);
+select tunsi_tests.is_true('seed: unspecified letters say so in the file''s words (no guessed pronunciation)',
+  $$(select bool_and(description like '%not specified in this draft%') from public.orthography_letters where glyph in ('b','d','f','k','l','m','n','r','w','y','z')
+     and (select bool_and(description like '%require documentation%') from public.orthography_letters where glyph in ('a','e','i')))$$);
 select tunsi_tests.is_true('seed: no Arabic-script field exists on letters (Arabic only appears inside description text)',
   $$(select not exists (select 1 from information_schema.columns where table_schema='public' and table_name='orthography_letters' and column_name ~* 'arab'))$$);
 

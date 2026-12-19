@@ -1,7 +1,11 @@
 # Orthography decision log
 
-The reference document is `TUNSI_ORTHOGRAPHY_v0.3.md`, stored **unchanged** (byte-identical to what the
-project owner supplied). It is a working draft, not a finalized standard. This log records owner
+Two reference texts are stored **unchanged**:
+
+- `TUNSI_ORTHOGRAPHY_v0.3.md`: the text first supplied pasted into the chat (2026-12-18).
+- `TUNSI_ORTHOGRAPHY_v0.3_supplied_as_file.md`: the file supplied on 2026-12-19. **This is the current reference**; the database seed follows its wording. Both are labelled "version 0.3" but their text differs. The owner should assign a distinct version label.
+
+The previous sentence described the first file: It is a working draft, not a finalized standard. This log records owner
 decisions made *after* v0.3 without editing that file. Only the project owner can add entries.
 
 | Date | Decision (by the project owner) | Source |

@@ -2,14 +2,15 @@
 
 Status: **built and tested locally. NOT applied to the live database. NOT deployed.**
 
-Reference: `docs/orthography/TUNSI_ORTHOGRAPHY_v0.3.md` (unchanged) and `docs/orthography/DECISIONS.md`.
+Reference: `docs/orthography/TUNSI_ORTHOGRAPHY_v0.3_supplied_as_file.md` (the file supplied 2026-12-19; current),
+`docs/orthography/TUNSI_ORTHOGRAPHY_v0.3.md` (earlier pasted text) and `docs/orthography/DECISIONS.md`. All stored unchanged.
 
 ## What changed
 
 | File | Change |
 |---|---|
 | `supabase/migrations/0006_orthography_foundation.sql` | New statuses (`proposed`, `provisional`, `partially_established`), new letter kind `auxiliary`, Unicode NFC on spelling fields, NFC-normalised search query, overview counts "not yet established". **No letter, sound or rule.** |
-| `supabase/migrations/0007_seed_orthography_v0_3.sql` | The 27 core letters + auxiliary C and 9 rules, entered as written in v0.3. All **draft** (hidden from visitors). Idempotent. |
+| `supabase/migrations/0007_seed_orthography_v0_3.sql` | The 27 core letters + auxiliary C and 10 rules, worded as in the supplied file. All **draft** (hidden from visitors). Idempotent. |
 | `web/js/orthography.js` (new) | `nfc()` and spelling warnings. Pure functions. Never converts a character. |
 | `web/js/admin/forms.js`, `entries.js` | Live warning under headword, alternative spelling and regional form fields when a character is outside the alphabet you entered. Text is saved exactly as typed (NFC only). |
 | `web/js/views/sections.js`, `ui.js`, CSS | Public orthography page shows the core alphabet as one list in alphabet order, auxiliary C separately, and a label for every decision status. |
@@ -28,7 +29,7 @@ decision, and you can change any status in the admin screen.
 |---|---|
 | established | G J Q S Ṣ T Ț U X (S and T by your 2026-12-18 confirmation); rules "U instead of OU" and "S/Ṣ, T/Ț distinct" |
 | proposed | A B D E F H I K L M N R W Y Z, **Ğ, Ɛ** |
-| unresolved | **Ħ**; rules: Ħ, initial vowels and glottal behaviour, vowel inventory, other Arabic-derived consonants |
+| unresolved | **Ħ**; rules: Ħ, initial vowels and glottal behaviour, vowel inventory and length, other Arabic-derived consonants, unspecified letter values |
 | provisional | rule: Gemination; rule: Status of this orthography |
 | partially established | **C** (auxiliary), rule: Auxiliary letter C |
 

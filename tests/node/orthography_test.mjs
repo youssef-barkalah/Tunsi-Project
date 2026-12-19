@@ -1,6 +1,6 @@
 // Unit tests for web/js/orthography.js (pure functions). Run: node tests/node/orthography_test.mjs
 import assert from 'node:assert/strict';
-import { nfc, checkSpelling, allowedFromLetters } from '../../web/js/orthography.js';
+import { nfc, changesUnderNfc, checkSpelling, allowedFromLetters } from '../../web/js/orthography.js';
 
 let passed = 0;
 const t = (name, fn) => { try { fn(); passed++; console.log('PASS', name); } catch (e) { console.log('FAIL', name, '\n  ', e.message); process.exitCode = 1; } };
@@ -53,5 +53,8 @@ t('check: the function never returns or alters the text', () => {
 t('allowedFromLetters: both cases, NFC-normalised, ignores empty values', () => {
   const set = allowedFromLetters([{ glyph: 's\u0323', uppercase: '\u1E62' }, { glyph: 'a', uppercase: null }, { glyph: '', uppercase: 'B' }]);
   assert.ok(set.has('\u1E63') && set.has('\u1E62') && set.has('a') && set.has('B')); assert.equal(set.size, 4);
+});
+t('changesUnderNfc: true only when text would be rewritten', () => {
+  assert.equal(changesUnderNfc('s\u0323ax'), true); assert.equal(changesUnderNfc('\u1E63ax'), false); assert.equal(changesUnderNfc('sax'), false); assert.equal(changesUnderNfc(null), false);
 });
 console.log(passed + ' passed');

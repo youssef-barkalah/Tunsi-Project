@@ -2,7 +2,7 @@
 // sent as JSON to PostgREST (parameterised), never concatenated into HTML or SQL.
 import { h, titleCase, toast } from '../util.js';
 import { db } from '../api.js';
-import { nfc, checkSpelling, allowedFromLetters } from '../orthography.js';
+import { nfc, changesUnderNfc, checkSpelling, allowedFromLetters } from '../orthography.js';
 
 let allowedPromise = null;
 /** Letters the administrator has entered (any status). Cached for the session; null if unavailable. */
@@ -48,8 +48,10 @@ export function buildForm(fields, values = {}) {
       const run = async () => {
         const allowed = await loadAllowedChars();
         const found = checkSpelling(input.value, allowed);
-        warn.textContent = found.map((w) => w.message).join(' ');
-        warn.hidden = !found.length;
+        const notes = found.map((w) => w.message);
+        if (changesUnderNfc(input.value)) notes.push('Note: a letter typed as a base letter plus a separate mark will be saved as the single standard character. The letter itself is not changed.');
+        warn.textContent = notes.join(' ');
+        warn.hidden = !notes.length;
       };
       warn.hidden = true;
       input.addEventListener('input', run);

@@ -7,6 +7,8 @@
 // This file is pure (no DOM, no network) so it can be unit-tested in Node.
 
 export const nfc = (s) => String(s ?? '').normalize('NFC');
+/** True when saving will rewrite the text into standard form (a letter typed as base + separate mark). */
+export const changesUnderNfc = (s) => String(s ?? '') !== nfc(s);
 
 // Look-alikes people commonly type by mistake. Hints only; nothing is converted.
 const LOOKALIKE_HINTS = {

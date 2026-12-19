@@ -97,8 +97,8 @@ python3 scripts/check_no_secrets.py web          # secret scan
 |---|---|
 | `supabase/tests/rls_tests.sql` (migrations 0001–0007 applied) | 59 passed, 0 failed |
 | `supabase/tests/backup_tests.sql` (with the seeded orthography present) | 44 passed, 0 failed |
-| `supabase/tests/orthography_tests.sql` (new) | 39 passed, 0 failed |
-| `tests/node/orthography_test.mjs` (new) | 16 passed |
+| `supabase/tests/orthography_tests.sql` (new) | 41 passed, 0 failed |
+| `tests/node/orthography_test.mjs` (new) | 17 passed |
 | `tests/browser/smoke_test.py` | 43 passed (3 runs) |
 | `tests/browser/admin_test.py` | 27 passed (2 runs) |
 | `scripts/check_no_secrets.py web` | passed |

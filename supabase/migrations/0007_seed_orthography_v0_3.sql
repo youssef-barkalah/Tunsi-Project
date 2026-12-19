@@ -1,7 +1,8 @@
 -- =============================================================================
 -- 0007  Orthography v0.3 entered as written (working draft, NOT a finalized standard)
 --
--- Source: docs/orthography/TUNSI_ORTHOGRAPHY_v0.3.md and docs/orthography/DECISIONS.md.
+-- Source: docs/orthography/TUNSI_ORTHOGRAPHY_v0.3_supplied_as_file.md (the file supplied by the owner on
+-- 2026-12-19; wording follows that file) and docs/orthography/DECISIONS.md.
 -- Nothing is invented. Where the document gives no sound, ipa_values stays empty.
 -- Everything is inserted as DRAFT (hidden from visitors) so the owner publishes deliberately.
 --
@@ -22,64 +23,67 @@
 insert into public.orthography_letters
   (glyph, uppercase, kind, ipa_values, description, resolution, status, sort_order)
 values
-  ('a', 'A', 'vowel',     '{}',     'Vowel — exact value to document.',                                       'proposed',    'draft',   10),
-  ('b', 'B', 'consonant', '{}',     'Consonant.',                                                             'proposed',    'draft',   20),
-  ('d', 'D', 'consonant', '{}',     'Consonant.',                                                             'proposed',    'draft',   30),
-  ('e', 'E', 'vowel',     '{}',     'Vowel — exact value to document.',                                       'proposed',    'draft',   40),
-  ('f', 'F', 'consonant', '{}',     'Consonant.',                                                             'proposed',    'draft',   50),
-  ('g', 'G', 'consonant', '{g}',    'Hard /g/, as in English “good”.',                                        'established', 'draft',   60),
-  ('h', 'H', 'consonant', '{}',     'Consonant — exact value to confirm.',                                    'proposed',    'draft',   70),
-  ('ħ', 'Ħ', 'consonant', '{}',     'Special consonant — exact scope unresolved. An earlier proposal considered using it for both ح and خ, but this is not a finalized rule. Do not merge or separate these sounds without approval.', 'unresolved', 'draft', 80),
-  ('i', 'I', 'vowel',     '{}',     'Vowel — exact value to document.',                                       'proposed',    'draft',   90),
-  ('j', 'J', 'consonant', '{ʒ}',    '/ʒ/.',                                                                   'established', 'draft',  100),
-  ('k', 'K', 'consonant', '{}',     'Consonant.',                                                             'proposed',    'draft',  110),
-  ('l', 'L', 'consonant', '{}',     'Consonant.',                                                             'proposed',    'draft',  120),
-  ('m', 'M', 'consonant', '{}',     'Consonant.',                                                             'proposed',    'draft',  130),
-  ('n', 'N', 'consonant', '{}',     'Consonant.',                                                             'proposed',    'draft',  140),
-  ('q', 'Q', 'consonant', '{q}',    '/q/, representing ق.',                                                   'established', 'draft',  150),
-  ('r', 'R', 'consonant', '{}',     'Consonant.',                                                             'proposed',    'draft',  160),
-  ('s', 'S', 'consonant', '{s}',    '/s/, representing س. Distinct from Ṣ.',                                  'established', 'draft',  170),
-  ('ṣ', 'Ṣ', 'consonant', '{sˤ}',   'Emphatic /sˤ/, representing ص. Distinct from S.',                        'established', 'draft',  180),
-  ('t', 'T', 'consonant', '{t}',    '/t/, representing ت. Distinct from Ț.',                                  'established', 'draft',  190),
-  ('ț', 'Ț', 'consonant', '{tˤ}',   'Emphatic /tˤ/, representing ط. Distinct from T.',                        'established', 'draft',  200),
-  ('u', 'U', 'vowel',     '{u}',    '/u/. Used instead of the French-style combination OU in the native Tunsi writing system.', 'established', 'draft', 210),
-  ('w', 'W', 'consonant', '{}',     'Consonant.',                                                             'proposed',    'draft',  220),
-  ('x', 'X', 'consonant', '{ʃ}',    '/ʃ/, representing ش.',                                                   'established', 'draft',  230),
-  ('y', 'Y', 'consonant', '{}',     'Consonant.',                                                             'proposed',    'draft',  240),
-  ('z', 'Z', 'consonant', '{}',     'Consonant.',                                                             'proposed',    'draft',  250),
-  ('ğ', 'Ğ', 'consonant', '{ɣ}',    '/ɣ/, representing غ. Proposed assignment, not yet established.',         'proposed',    'draft',  260),
-  ('ɛ', 'Ɛ', 'consonant', '{ʕ}',    '/ʕ/, representing ع. Proposed assignment, not yet established.',         'proposed',    'draft',  270),
-  ('c', 'C', 'auxiliary', '{}',     'Auxiliary letter. Not part of the native core alphabet. Reserved for French-origin vocabulary and expressions. Its exact permitted usage and spelling conventions still require documentation.', 'partially_established', 'draft', 1000)
+  ('a', 'A', 'vowel', '{}', 'Vowel. Exact value and usage require documentation.', 'proposed', 'draft', 10),
+  ('b', 'B', 'consonant', '{}', 'Consonant. Exact phonetic value is not specified in this draft.', 'proposed', 'draft', 20),
+  ('d', 'D', 'consonant', '{}', 'Consonant. Exact phonetic value is not specified in this draft.', 'proposed', 'draft', 30),
+  ('e', 'E', 'vowel', '{}', 'Vowel. Exact value and usage require documentation.', 'proposed', 'draft', 40),
+  ('f', 'F', 'consonant', '{}', 'Consonant. Exact phonetic value is not specified in this draft.', 'proposed', 'draft', 50),
+  ('g', 'G', 'consonant', '{g}', 'Hard /g/, as in English “good”.', 'established', 'draft', 60),
+  ('h', 'H', 'consonant', '{}', 'Consonant. Exact value and distinction from Ħ require confirmation. H and Ħ must not be treated as interchangeable unless an approved rule explicitly defines their relationship.', 'proposed', 'draft', 70),
+  ('ħ', 'Ħ', 'consonant', '{}', 'Special consonant. Exact scope and sound assignment remain unresolved in this draft. An earlier proposal considered using Ħ for both ح and خ; this is not treated as a finalized rule. The project owner must confirm whether Ħ represents one sound, more than one sound, or a context-dependent distinction. Do not merge or separate these sounds by assumption.', 'unresolved', 'draft', 80),
+  ('i', 'I', 'vowel', '{}', 'Vowel. Exact value and usage require documentation.', 'proposed', 'draft', 90),
+  ('j', 'J', 'consonant', '{ʒ}', '/ʒ/.', 'established', 'draft', 100),
+  ('k', 'K', 'consonant', '{}', 'Consonant. Exact phonetic value is not specified in this draft.', 'proposed', 'draft', 110),
+  ('l', 'L', 'consonant', '{}', 'Consonant. Exact phonetic value is not specified in this draft.', 'proposed', 'draft', 120),
+  ('m', 'M', 'consonant', '{}', 'Consonant. Exact phonetic value is not specified in this draft.', 'proposed', 'draft', 130),
+  ('n', 'N', 'consonant', '{}', 'Consonant. Exact phonetic value is not specified in this draft.', 'proposed', 'draft', 140),
+  ('q', 'Q', 'consonant', '{q}', '/q/, representing ق.', 'established', 'draft', 150),
+  ('r', 'R', 'consonant', '{}', 'Consonant. Exact phonetic value is not specified in this draft.', 'proposed', 'draft', 160),
+  ('s', 'S', 'consonant', '{s}', '/s/, representing س. A different letter from Ṣ.', 'established', 'draft', 170),
+  ('ṣ', 'Ṣ', 'consonant', '{sˤ}', 'Emphatic /sˤ/, representing ص. A different letter from S.', 'established', 'draft', 180),
+  ('t', 'T', 'consonant', '{t}', '/t/, representing ت. A different letter from Ț.', 'established', 'draft', 190),
+  ('ț', 'Ț', 'consonant', '{tˤ}', 'Emphatic /tˤ/, representing ط. A different letter from T.', 'established', 'draft', 200),
+  ('u', 'U', 'vowel', '{u}', '/u/. Used instead of the French-style digraph ou for native Tunsi writing.', 'established', 'draft', 210),
+  ('w', 'W', 'consonant', '{}', 'Consonant. Exact phonetic value is not specified in this draft.', 'proposed', 'draft', 220),
+  ('x', 'X', 'consonant', '{ʃ}', '/ʃ/, representing ش.', 'established', 'draft', 230),
+  ('y', 'Y', 'consonant', '{}', 'Consonant. Exact phonetic value is not specified in this draft.', 'proposed', 'draft', 240),
+  ('z', 'Z', 'consonant', '{}', 'Consonant. Exact phonetic value is not specified in this draft.', 'proposed', 'draft', 250),
+  ('ğ', 'Ğ', 'consonant', '{ɣ}', '/ɣ/, representing غ. Proposed; approval status must be confirmed.', 'proposed', 'draft', 260),
+  ('ɛ', 'Ɛ', 'consonant', '{ʕ}', '/ʕ/, representing ع. Proposed; approval status must be confirmed.', 'proposed', 'draft', 270),
+  ('c', 'C', 'auxiliary', '{}', 'Auxiliary letter, not a member of the native 27-letter core alphabet. Reserved for French-origin vocabulary and expressions; not used as a native core-alphabet letter. Its permitted contexts, pronunciation conventions and spelling behaviour still require a more detailed specification. Must remain distinguishable from the core alphabet.', 'partially_established', 'draft', 1000)
 on conflict (glyph) do nothing;
 
 with r(category, title, body, resolution, sort_order) as (values
   ('other', 'Status of this orthography',
-   $b$Tunsi Orthography Guide, document version 0.3 — Working Draft, not finalized. It defines the proposed Latin-based writing system used by Tunsi Project. Decisions that have not been confirmed remain provisional until approved. Any change to the alphabet or spelling rules requires explicit approval from the project owner.$b$,
+   $b$This is a working document, not a finalized linguistic standard. A rule must not be treated as official merely because it appears in a proposal. Unconfirmed decisions must remain explicitly marked as proposed, provisional, or unresolved until approved by the project owner. Any change to the alphabet, a letter's sound assignment, or a spelling rule must be reviewed, documented, and reflected in the version history.$b$,
    'provisional', 5),
   ('spelling', 'U instead of OU',
-   $b$The letter U represents the /u/ vowel. U is used instead of the French-style combination OU in the native Tunsi writing system.$b$,
+   $b$U represents the vowel /u/. For native Tunsi writing, U is used instead of the French-style combination OU. The use of U as a single letter should be maintained consistently in native Tunsi spelling.$b$,
    'established', 10),
   ('spelling', 'S and Ṣ, T and Ț are distinct letters',
-   $b$The system distinguishes S and Ṣ, and T and Ț: S = /s/, Ṣ = /sˤ/, T = /t/, Ț = /tˤ/. These are four distinct letters and sounds. The distinctions must be preserved in spelling and search unless a future approved rule specifies otherwise. Confirmed by the project owner on 2026-12-18.$b$,
+   $b$S = /s/ and Ṣ = /sˤ/; T = /t/ and Ț = /tˤ/. These are meaningful spelling distinctions and four distinct letters and sounds. They must not be collapsed during text entry, database storage, search, sorting, or export. Confirmed by the project owner on 2026-12-18.$b$,
    'established', 20),
   ('loanwords', 'Auxiliary letter C',
-   $b$C is an auxiliary letter. It is not part of the native core alphabet. It is reserved for French-origin vocabulary and expressions. Its exact permitted usage and spelling conventions, including its precise scope in French-origin vocabulary, still require documentation.$b$,
+   $b$C is an auxiliary letter, not a member of the native 27-letter core alphabet. It is reserved for French-origin vocabulary and expressions and is not used as a native core-alphabet letter. Its permitted contexts, pronunciation conventions, and spelling behaviour, including its precise scope in French-origin vocabulary, still require a more detailed specification. Its auxiliary status must remain distinguishable from the core alphabet in documentation and any alphabet-selection interface.$b$,
    'partially_established', 30),
   ('spelling', 'Ħ (unresolved)',
-   $b$The exact function of Ħ requires confirmation. An earlier proposal considered using it for both ح and خ, but this must not be treated as a finalized rule. Do not merge or separate these sounds without approval.$b$,
+   $b$The exact function and phonetic scope of Ħ require confirmation. An earlier proposal considered using Ħ for both ح and خ, but this is not treated as a finalized rule. The project owner must confirm whether Ħ represents one sound, more than one sound, or a context-dependent distinction. Until then, do not merge or separate these sounds by assumption. H and Ħ must not be treated as interchangeable unless an approved rule explicitly defines their relationship.$b$,
    'unresolved', 40),
   ('spelling', 'Initial vowels and glottal behaviour (unresolved)',
-   $b$Previous discussions considered different spellings for initial vowels and their relationship with glottal behaviour. The exact rules remain unresolved.$b$,
+   $b$Previous discussions considered different spellings for initial vowels and their relationship with glottal behaviour. The exact rules remain unresolved. Do not assign special meanings to initial A, E, or I, or introduce a glottal spelling convention, without an approved rule.$b$,
    'unresolved', 50),
-  ('pronunciation', 'Vowel inventory (unresolved)',
-   $b$The complete vowel inventory, including short and long vowels, requires confirmation. Do not invent vowel-length conventions or additional vowel combinations.$b$,
+  ('pronunciation', 'Vowel inventory and length (unresolved)',
+   $b$The complete vowel inventory requires confirmation, including the full set of short vowels, the full set of long vowels, whether vowel length is represented in spelling, and any permitted vowel combinations or sequences. Do not invent vowel-length marks, doubled vowels, or additional vowel combinations.$b$,
    'unresolved', 60),
   ('spelling', 'Other Arabic-derived consonants (unresolved)',
-   $b$The representation of sounds such as ذ and ض, among others, requires further discussion. Do not assign new letters or reuse existing letters without approval.$b$,
+   $b$The representation of sounds such as ذ and ض, among others, requires further discussion. Do not assign new letters or reuse existing letters for these sounds without explicit approval. Their treatment must be documented individually once decided.$b$,
    'unresolved', 70),
   ('gemination', 'Gemination (provisional)',
-   $b$Consonant doubling has been considered as a possible way to represent gemination. Its exact spelling rules and scope remain to be confirmed.$b$,
-   'provisional', 80)
+   $b$Consonant doubling has been considered as a possible way to represent gemination. The exact spelling convention, phonological scope, and treatment of word boundaries remain provisional. Do not apply a universal doubling rule until it has been approved.$b$,
+   'provisional', 80),
+  ('other', 'Unspecified letter values (unresolved)',
+   $b$Several letters are listed in the core alphabet without a complete phonetic description in this draft. Their inclusion in the alphabet does not authorize an editor or developer to guess their exact pronunciation. Their values should be documented after confirmation.$b$,
+   'unresolved', 90)
 )
 insert into public.orthography_rules (category, title, body, resolution, status, sort_order)
 select r.category, r.title, r.body, r.resolution::public.resolution_status, 'draft', r.sort_order
