@@ -119,3 +119,11 @@ browser assertion checked the removed "nothing is pre-filled" notice.
 **Needs the real database (not done)** — applying 0006/0007 to the live project, then the live
 permission test and security advisor. **Needs a manual browser/iPhone check** — how the letters look,
 glyph rendering of Ħ Ṣ Ț Ğ Ɛ (no font is bundled yet), and typing a decomposed or look-alike letter.
+
+---
+
+## Phase 2 addendum (bundled font, 2026-12-19) — branch only, not live
+
+Executed locally: `tests/fonts/check_font_coverage.py` passes for the 4 shipped files (62 required characters read from the
+owner's orthography file) and fails on a deliberately broken font; `tests/browser/smoke_test.py` 48 passed (twice) including 5 font
+checks; `tests/browser/admin_test.py` 27 passed; secret scan passed. **Not done:** Safari/iPhone (no WebKit here), small-size legibility on a phone.
