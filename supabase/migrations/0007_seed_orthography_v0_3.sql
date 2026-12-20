@@ -13,7 +13,7 @@
 --   Partially established              -> partially_established
 --   Provisional                        -> provisional
 --   Unresolved                         -> unresolved
--- S = /s/ and T = /t/ are established by the owner's confirmation of 2026-12-18.
+-- S = /s/ and T = /t/ are established (decision log: docs/orthography/DECISIONS.md).
 -- Sort order = alphabet order listed in v0.3 (S, Ṣ, T, Ț adjacent). Auxiliary C is placed
 -- last (1000) only because its position is undecided.
 --
