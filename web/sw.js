@@ -10,12 +10,13 @@
 // offline edit can never overwrite newer cloud data.
 //
 // Bump VERSION whenever shell files change so old caches are removed.
-const VERSION = 'tunsi-shell-v2';
+const VERSION = 'tunsi-shell-v3';
 
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'css/styles.css',
-  'js/theme-init.js', 'js/app.js', 'js/config.js', 'js/util.js', 'js/orthography.js', 'js/api.js', 'js/auth.js', 'js/router.js', 'js/ui.js',
+  'js/theme-init.js', 'js/app.js', 'js/config.js', 'js/util.js', 'js/orthography.js',
+  'fonts/inter-regular.woff', 'fonts/inter-italic.woff', 'fonts/inter-semibold.woff', 'fonts/inter-bold.woff', 'js/api.js', 'js/auth.js', 'js/router.js', 'js/ui.js',
   'js/views/home.js', 'js/views/dictionary.js', 'js/views/sections.js',
   'js/admin/index.js', 'js/admin/forms.js', 'js/admin/entries.js', 'js/admin/sources.js', 'js/admin/orthography.js',
   'js/admin/research.js', 'js/admin/history.js', 'js/admin/backup.js', 'js/admin/account.js',

@@ -64,6 +64,7 @@ python3 tests/browser/smoke_test.py
 python3 tests/browser/admin_test.py
 python3 scripts/check_no_secrets.py web
 node tests/node/orthography_test.mjs
+python3 -I tests/fonts/check_font_coverage.py
 ```
 
 ## Principles

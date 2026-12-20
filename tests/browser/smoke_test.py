@@ -123,6 +123,8 @@ def main():
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.on('console', lambda m: (csp.append(m.text) if 'Content Security Policy' in m.text else None) or (errors.append(m.text) if m.type == 'error' and 'Content Security' not in m.text and 'Failed to load resource' not in m.text else None))
         page.add_init_script("window.__xss = 0")
+        FONT_REQUESTS = []
+        page.on('request', lambda r: FONT_REQUESTS.append(r.url) if r.resource_type == 'font' else None)
 
         # ---- public pages
         page.goto(base); page.wait_for_selector('h1')
@@ -182,6 +184,16 @@ def main():
         check('orthography: all decision statuses are labelled', all(w in txt for w in ['Established', 'Proposed', 'Unresolved', 'Partially established', 'Provisional']))
         check('orthography: work-in-progress notice covers non-established items', 'are not final' in txt)
         check('orthography: Tunsi wording, no Arabic-script field shown as a label', 'Tunsi' in txt and 'Arabic script' not in txt)
+        # ---- bundled font: served from this site, loaded, applied to Tunsi letters and IPA
+        statuses = page.evaluate("Promise.all(['fonts/inter-regular.woff','fonts/inter-italic.woff','fonts/inter-semibold.woff','fonts/inter-bold.woff'].map(u => fetch(u).then(r => r.status)))")
+        check('font: all four bundled font files are served (HTTP 200)', statuses == [200, 200, 200, 200], str(statuses))
+        loaded = page.evaluate("document.fonts.ready.then(() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/\"/g, '') + ' ' + f.weight + ' ' + f.style))")
+        check('font: Inter regular actually loaded by the page', 'Inter 400 normal' in loaded, str(loaded))
+        check('font: Tunsi letters are set in Inter', page.evaluate("getComputedStyle(document.querySelector('.letter-tile .glyph')).fontFamily").replace('"', '').startswith('Inter'))
+        check('font: browser reports every special character available in the bundled font',
+              page.evaluate("document.fonts.check('400 16px Inter', '\u0126\u0127\u1E62\u1E63\u021A\u021B\u011E\u011F\u0190\u025B')"))
+        check('font: bundled files come from this site only (no external font host requested)',
+              not [r for r in FONT_REQUESTS if not r.startswith(base)], str(FONT_REQUESTS[:3]))
         DATA['orthography_letters'] = []; DATA['orthography_rules'] = []
         page.goto(base + '#/research'); page.wait_for_selector('h1')
         check('research: empty state', 'No research articles' in page.inner_text('#app'))

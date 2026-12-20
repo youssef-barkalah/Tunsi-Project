@@ -1,5 +1,11 @@
 /* Tunsi Project design system. Mobile-first. Light + dark. No external fonts or assets. */
 
+/* Bundled font: Inter (SIL OFL 1.1), subset. Served from this site only. Covers Ħ Ṣ Ț Ğ Ɛ, C, IPA and ˤ. */
+@font-face { font-family: "Inter"; src: url("../fonts/inter-regular.woff") format("woff");  font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/inter-italic.woff") format("woff");   font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/inter-semibold.woff") format("woff"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/inter-bold.woff") format("woff");     font-weight: 700; font-style: normal; font-display: swap; }
+
 :root {
   --bg: #f5f6fb; --bg-2: #eceff8;
   --ink: #12152a; --muted: #565d78; --line: rgba(18, 21, 42, .12);
@@ -11,8 +17,9 @@
   --danger: #b3261e; --danger-bg: rgba(179, 38, 30, .1);
   --shadow: 0 8px 30px rgba(20, 30, 80, .08);
   --radius: 16px; --radius-sm: 10px;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: ui-serif, "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;   /* Tunsi text: one font so every special letter matches */
+  --font-ipa: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
@@ -168,7 +175,7 @@ input[type="checkbox"], input[type="radio"] { width: auto; min-height: 0; }
 
 .headword { font-family: var(--font-display); font-size: clamp(2.2rem, 8vw, 3.6rem); margin: 0; letter-spacing: -.02em; }
 .entry-head { padding: 1rem 0 1.2rem; border-bottom: 1px solid var(--line); margin-bottom: 1.2rem; }
-.ipa { font-family: var(--font-mono); font-size: 1rem; color: var(--muted); }
+.ipa { font-family: var(--font-ipa); font-size: 1rem; color: var(--muted); }
 .block { padding: 1rem 0; border-bottom: 1px solid var(--line); }
 .block:last-child { border-bottom: 0; }
 .block h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
