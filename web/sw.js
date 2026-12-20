@@ -10,17 +10,17 @@
 // offline edit can never overwrite newer cloud data.
 //
 // Bump VERSION whenever shell files change so old caches are removed.
-const VERSION = 'tunsi-shell-v3';
+const VERSION = 'tunsi-shell-v4';
 
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'css/styles.css',
-  'js/theme-init.js', 'js/app.js', 'js/config.js', 'js/util.js', 'js/orthography.js',
+  'js/theme-init.js', 'js/app.js', 'js/config.js', 'js/util.js', 'js/orthography.js', 'js/nav.js',
   'fonts/inter-regular.woff', 'fonts/inter-italic.woff', 'fonts/inter-semibold.woff', 'fonts/inter-bold.woff', 'js/api.js', 'js/auth.js', 'js/router.js', 'js/ui.js',
   'js/views/home.js', 'js/views/dictionary.js', 'js/views/sections.js',
   'js/admin/index.js', 'js/admin/forms.js', 'js/admin/entries.js', 'js/admin/sources.js', 'js/admin/orthography.js',
   'js/admin/research.js', 'js/admin/history.js', 'js/admin/backup.js', 'js/admin/account.js',
-  'assets/favicon.svg', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
+  'assets/favicon.svg', 'assets/brand-mark.svg', 'assets/olive-divider.svg', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
   'assets/icons/icon-maskable-512.png', 'assets/icons/apple-touch-icon.png',
 ];
 

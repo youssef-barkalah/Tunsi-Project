@@ -12,7 +12,7 @@ export function searchForm(value = '') {
 
 const SECTIONS = [
   ['#/dictionary', 'Dictionary', 'Searchable entries with pronunciation, usage, regional forms and origins.'],
-  ['#/orthography', 'Orthography & writing', 'The project’s Latin-based writing system and its spelling conventions.'],
+  ['#/orthography', 'Alphabet & orthography', 'The Latin-based writing system of Tunsi and its spelling conventions, with the status of every decision.'],
   ['#/research', 'Linguistic research', 'Roots, loanwords, regional differences and how words change.'],
   ['#/sources', 'Sources & references', 'Every claim traces to the specific source that supports it.'],
 ];
@@ -27,10 +27,11 @@ export async function homeView() {
     title: null,
     node: h('div', { class: 'stack-lg' },
       h('section', { class: 'hero' },
-        h('p', { class: 'kicker' }, 'Tunisian Arabic · linguistic archive'),
+        h('p', { class: 'kicker' }, 'Tunsi · reference and research archive'),
         h('h1', null, 'Document before standardizing.'),
-        h('p', { class: 'lead' }, 'Tunsi Project documents, preserves and researches Tunisian Arabic. It records spellings, pronunciations, regional forms and origins, and shows which source supports which claim.'),
-        searchForm()),
+        h('p', { class: 'lead' }, 'Tunsi Project documents, preserves and researches Tunsi (Tunisian Arabic) through its own Latin-based writing system. It records spellings, pronunciations, regional forms and origins, and shows which source supports which claim.'),
+        searchForm(),
+        h('hr', { class: 'ornament', 'aria-hidden': 'true' })),
 
       h('section', { 'aria-label': 'Sections' },
         h('div', { class: 'grid cols-2' }, SECTIONS.map(([href, title, text]) =>
@@ -48,7 +49,7 @@ export async function homeView() {
       h('section', { class: 'grid cols-2' },
         h('div', { class: 'card' },
           h('h2', null, 'Linguistic research'),
-          h('p', { class: 'muted' }, 'Tunisian Arabic carries Arabic roots alongside Amazigh, French, Italian, Turkish and other influences. Research notes separate documented facts from hypotheses and cite their evidence.'),
+          h('p', { class: 'muted' }, 'Tunsi carries Arabic roots alongside Amazigh, French, Italian, Turkish and other influences. Research notes separate documented facts from hypotheses and cite their evidence.'),
           h('a', { class: 'btn', href: '#/research' }, 'Read the research')),
         h('div', { class: 'card' },
           h('h2', null, 'Orthography guide'),

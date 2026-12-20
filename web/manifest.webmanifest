@@ -1,14 +1,14 @@
 {
   "name": "Tunsi Project",
   "short_name": "Tunsi",
-  "description": "A public archive documenting, preserving and researching Tunisian Arabic.",
+  "description": "A public reference and research archive for Tunsi (Tunisian Arabic).",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0b1020",
-  "theme_color": "#0b1020",
+  "background_color": "#f5f0e5",
+  "theme_color": "#a51d2d",
   "lang": "en",
   "categories": ["education", "reference"],
   "icons": [
