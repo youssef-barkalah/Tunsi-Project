@@ -1,3 +1,4 @@
+import { renderNav } from './nav.js';
 import { CONFIG, isConfigured, assertSafeKey } from './config.js';
 import { h } from './util.js';
 import { route, start, errorPanel } from './router.js';
@@ -33,6 +34,8 @@ function setupNotice() {
 }
 const needsDb = (fn) => (ctx) => (isConfigured() ? fn(ctx) : setupNotice());
 
+renderNav();
+
 let fatal = null;
 try { assertSafeKey(); } catch (e) { fatal = e; }
 
@@ -45,8 +48,8 @@ if (fatal) {
   route('/orthography', needsDb(orthographyView), { nav: 'orthography' });
   route('/research', needsDb(researchView), { nav: 'research' });
   route('/research/:id', needsDb(researchView), { nav: 'research' });
-  route('/sources', needsDb(sourcesView), { nav: 'sources' });
-  route('/sources/:id', needsDb(sourcesView), { nav: 'sources' });
+  route('/sources', needsDb(sourcesView), { nav: 'research' });
+  route('/sources/:id', needsDb(sourcesView), { nav: 'research' });
   route('/about', aboutView, { nav: 'about' });
 
   // Admin area is loaded lazily so public visitors never download it.

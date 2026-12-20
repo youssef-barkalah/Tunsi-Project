@@ -248,6 +248,30 @@ def main():
                 check('responsive: mobile bottom navigation visible', pg.locator('.bottom-nav').is_visible() and not pg.locator('.top-nav').is_visible())
             pg.screenshot(path=f'{OUT}/{name}.png', full_page=True); c2.close()
         check('desktop: top navigation visible, bottom hidden', page.locator('.top-nav').is_visible() and not page.locator('.bottom-nav').is_visible())
+        # ---- Phase 3: navigation registry, research tabs, Tunsi wording
+        page.goto(base); page.wait_for_selector('.top-nav a')
+        top = page.locator('.top-nav > a').all_inner_texts()
+        check('nav: only built sections are shown (no empty placeholder pages)', top == ['Dictionary', 'Alphabet & Orthography', 'Research & Sources', 'About Tunsi Project'])
+        page.goto(base + '#/sources'); page.wait_for_selector('.subtabs')
+        check('nav: Sources highlights Research & Sources and shows sub-tabs', page.locator('.top-nav a[aria-current="page"]').inner_text() == 'Research & Sources' and page.locator('.subtab').count() == 2)
+        page.goto(base + '#/'); page.wait_for_selector('.hero')
+        htxt = page.locator('main, #app').first.inner_text()
+        check('copy: home says Tunsi, not Tounsi', 'Tunsi' in htxt and 'Tounsi' not in htxt and 'Document before standardizing.' in htxt)
+        check('design: no gradient text or body gradient', page.evaluate("getComputedStyle(document.body).backgroundImage") == 'none')
+        check('design: ivory background in light mode', page.evaluate("getComputedStyle(document.body).backgroundColor") in ('rgb(245, 240, 229)', 'rgb(27, 29, 23)'))
+        # nine sections: the "More" menu appears when everything is switched on
+        page.goto(base + '#/')
+        res = page.evaluate("""async () => {
+          const m = await import('./js/nav.js');
+          const all = m.SECTIONS.map(s => ({...s, ready: true}));
+          const d = document.createElement('div');
+          d.innerHTML = '<nav class="top-nav"></nav><nav class="bottom-nav"></nav>';
+          m.renderNav(all, d);
+          return { total: all.length, top: d.querySelectorAll('.top-nav > a').length, topMore: d.querySelectorAll('.top-nav .more-panel a').length,
+                   bottom: d.querySelectorAll('.bottom-nav > a').length, bottomMore: d.querySelectorAll('.bottom-nav .more-panel a').length };
+        }""")
+        check('nav: 9 sections -> top bar 6 + More(2) = all 8 non-home items', res['top'] == 6 and res['topMore'] == 2 and res['top'] + res['topMore'] == 8)
+        check('nav: 9 sections -> bottom bar 4 + More(5)', res['bottom'] == 4 and res['bottomMore'] == 5)
         browser.close()
     httpd.shutdown()
     failed = [r for r in results if not r[1]]

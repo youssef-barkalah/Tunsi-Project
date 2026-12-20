@@ -84,7 +84,7 @@ const CHILDREN = (ctx) => [
       { name: 'confidence_note', label: 'Confidence note' }],
     summary: (r) => '#' + r.sense_number + ' [' + r.language + '] ' + clip(r.definition) },
   { table: 'examples', title: 'Example sentences', claimField: 'example', order: 'sort_order.asc',
-    fields: [{ name: 'sentence', label: 'Sentence (Tounsi orthography)', type: 'textarea', required: true },
+    fields: [{ name: 'sentence', label: 'Sentence (Tunsi orthography)', type: 'textarea', required: true },
       { name: 'definition_id', label: 'Belongs to definition', type: 'select', options: [NULL_OPT, ...ctx.defs.map((d) => [d.id, '#' + d.sense_number + ' [' + d.language + '] ' + clip(d.definition, 40)])] },
       { name: 'notes', label: 'Notes', type: 'textarea' }, { name: 'sort_order', label: 'Order', type: 'number', default: 0 },
       { name: 'info_type', label: 'Evidence type', type: 'select', options: INFO, default: 'unverified' }],

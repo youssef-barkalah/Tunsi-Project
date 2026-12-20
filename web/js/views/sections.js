@@ -80,11 +80,17 @@ export async function researchView({ params }) {
   return {
     title: 'Linguistic research',
     node: h('div', { class: 'stack-lg' },
+      researchTabs('research'),
       h('div', null, h('h1', null, 'Linguistic research'),
         h('p', { class: 'muted' }, 'Arabic roots, Amazigh, French, Italian, Turkish and other influences, regional differences, and how words change. Hypotheses are labelled as hypotheses, and claims cite their sources.')),
       data.length ? [topics, untopic.length ? h('section', null, h('h2', null, 'Other research'), h('div', { class: 'grid cols-2' }, untopic.map(articleCard))) : null]
                   : h('div', { class: 'card flat' }, empty('No research articles have been published yet.'))),
   };
+}
+/** Research and Sources share one navigation item; these tabs move between them. */
+function researchTabs(active) {
+  const tab = (id, href, label) => h('a', { href, class: 'subtab', 'aria-current': active === id ? 'true' : null }, label);
+  return h('nav', { class: 'subtabs', 'aria-label': 'Research and sources' }, tab('research', '#/research', 'Research'), tab('sources', '#/sources', 'Sources & references'));
 }
 function articleCard(n) {
   const preview = n.body.replace(/\s+/g, ' ').trim();
@@ -127,6 +133,7 @@ export async function sourcesView({ params }) {
   return {
     title: 'Sources & references',
     node: h('div', { class: 'stack' },
+      researchTabs('sources'),
       h('h1', null, 'Sources & references'),
       h('p', { class: 'muted' }, 'Every source used by the archive. Sources are linked to the specific statements they support, never to an entry as a whole. AI-generated text is not accepted as a source.'),
       data.length ? h('ul', { class: 'list-plain' }, data.map((s) =>
@@ -181,7 +188,7 @@ export async function aboutView() {
     title: 'About',
     node: h('div', { class: 'stack' },
       h('h1', null, 'About Tunsi Project'),
-      h('p', null, 'Tunsi Project is a public archive that documents, preserves, researches and modernizes Tunisian Arabic. It is a reference, not a language course: there are no lessons, scores or flashcards.'),
+      h('p', null, 'Tunsi Project is a public reference, documentation and research archive for Tunsi (Tunisian Arabic). It is a reference, not a language course: there are no lessons, scores or flashcards.'),
       h('h2', null, 'Principles'),
       h('ul', null,
         h('li', null, 'Document before standardizing.'), h('li', null, 'Preserve linguistic diversity and respect regional variation.'),
@@ -196,7 +203,7 @@ export async function aboutView() {
       h('h2', null, 'About sources and AI'),
       h('p', null, 'AI-generated text is never used as a source, and nothing is marked verified automatically. Etymologies are recorded only when the administrator enters them with their evidence.'),
       h('h2', null, 'Orthography'),
-      h('p', null, 'The project uses an established Latin-based Tounsi orthography. Details still under discussion are labelled “Unresolved” in the ', h('a', { href: '#/orthography' }, 'orthography guide'), '.'),
+      h('p', null, 'The project writes Tunsi in its own Latin-based orthography. Items still under discussion are labelled Proposed, Provisional or Unresolved in the ', h('a', { href: '#/orthography' }, 'orthography guide'), '.'),
       h('h2', null, 'Using the site offline'),
       h('p', null, 'The app shell loads offline once installed. Dictionary content needs an internet connection, because the archive lives in a cloud database that this site never copies as authoritative data.')),
   };
