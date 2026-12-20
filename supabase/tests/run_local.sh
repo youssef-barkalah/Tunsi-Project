@@ -22,7 +22,7 @@ fi
 
 sudo_stop() { "${RUN[@]}" "$PGBIN/pg_ctl" -D "$WORK/data" -m immediate stop >/dev/null; rm -rf "$WORK"; }
 
-"${RUN[@]}" "$PGBIN/initdb" -D "$WORK/data" -A trust -U postgres >/dev/null
+"${RUN[@]}" "$PGBIN/initdb" -D "$WORK/data" -A trust -U postgres -E UTF8 --locale="${TUNSI_PG_LOCALE:-C.UTF-8}" >/dev/null
 "${RUN[@]}" "$PGBIN/pg_ctl" -D "$WORK/data" -o "-p $PORT -k $WORK -c listen_addresses=''" -l "$WORK/log" -w start >/dev/null
 
 PSQL=("${RUN[@]}" psql -h "$WORK" -p "$PORT" -U postgres -v ON_ERROR_STOP=1 -q)
@@ -33,7 +33,7 @@ for f in "$ROOT"/supabase/migrations/*.sql; do
   echo "== migrate: $(basename "$f") =="; "${PSQL[@]}" -d tunsi_test -f "$f"
 done
 STATUS=0
-for suite in rls_tests backup_tests; do
+for suite in rls_tests backup_tests orthography_tests; do
   echo "== $suite =="
   OUT="$WORK/$suite.out"; ERR="$WORK/$suite.err"; S=0
   "${PSQL[@]}" -d tunsi_test -t -A -f "$ROOT/supabase/tests/$suite.sql" >"$OUT" 2>"$ERR" || S=$?

@@ -1,10 +1,25 @@
 // Small form toolkit for the admin area. Values are read from controls and
 // sent as JSON to PostgREST (parameterised), never concatenated into HTML or SQL.
 import { h, titleCase, toast } from '../util.js';
+import { db } from '../api.js';
+import { nfc, changesUnderNfc, checkSpelling, allowedFromLetters } from '../orthography.js';
+
+let allowedPromise = null;
+/** Letters the administrator has entered (any status). Cached for the session; null if unavailable. */
+export function loadAllowedChars() {
+  if (!allowedPromise) {
+    allowedPromise = db.select('orthography_letters', { select: 'glyph,uppercase', limit: 500 })
+      .then(({ data }) => allowedFromLetters(data))
+      .catch(() => { allowedPromise = null; return null; });
+  }
+  return allowedPromise;
+}
+export const resetAllowedChars = () => { allowedPromise = null; };
 
 /**
  * fields: [{name,label,type:'text'|'textarea'|'select'|'number'|'checkbox'|'date'|'url'|'list'|'lines',
- *           options:[[value,label]], required, hint, placeholder, rows}]
+ *           options:[[value,label]], required, hint, placeholder, rows, spelling:true}]
+ * spelling:true = warn (never change) when a character is outside the alphabet entered in Orthography
  * 'list'  = comma separated text <-> text[]      'lines' = "a | b | c" per line <-> array of objects (examples)
  */
 export function buildForm(fields, values = {}) {
@@ -27,8 +42,23 @@ export function buildForm(fields, values = {}) {
     }
     controls[f.name] = input;
     const label = h('label', { for: 'f-' + f.name }, f.label + (f.required ? ' *' : ''));
+    let warn = null;
+    if (f.spelling) {
+      warn = h('div', { class: 'hint spelling-warning', role: 'status', 'aria-live': 'polite' });
+      const run = async () => {
+        const allowed = await loadAllowedChars();
+        const found = checkSpelling(input.value, allowed);
+        const notes = found.map((w) => w.message);
+        if (changesUnderNfc(input.value)) notes.push('Note: a letter typed as a base letter plus a separate mark will be saved as the single standard character. The letter itself is not changed.');
+        warn.textContent = notes.join(' ');
+        warn.hidden = !notes.length;
+      };
+      warn.hidden = true;
+      input.addEventListener('input', run);
+      run();
+    }
     return h('div', { class: 'field' }, f.type === 'checkbox' ? h('label', { class: 'row' }, input, f.label) : [label, input],
-      f.hint ? h('div', { class: 'hint' }, f.hint) : null);
+      f.hint ? h('div', { class: 'hint' }, f.hint) : null, warn);
   });
 
   const read = () => {
@@ -39,7 +69,7 @@ export function buildForm(fields, values = {}) {
       else if (f.type === 'number') val = el.value === '' ? null : Number(el.value);
       else if (f.type === 'list') val = el.value.split(',').map((s) => s.trim()).filter(Boolean);
       else if (f.type === 'lines') val = textToLines(el.value);
-      else { val = el.value.trim(); if (val === '' && !f.keepEmpty) val = f.nullable === false ? '' : null; }
+      else { val = f.spelling ? nfc(el.value.trim()) : el.value.trim(); if (val === '' && !f.keepEmpty) val = f.nullable === false ? '' : null; }
       out[f.name] = val;
     }
     return out;

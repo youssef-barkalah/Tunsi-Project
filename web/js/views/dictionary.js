@@ -29,7 +29,7 @@ export async function dictionaryView({ query }) {
     statusChips.forEach((c, i) => c.setAttribute('aria-pressed', String(state.status === Object.keys(RESEARCH_LABEL)[i])));
   };
 
-  input.addEventListener('input', debounce(() => { state.q = input.value.trim(); state.page = 1; sync(); load(); }, 250));
+  input.addEventListener('input', debounce(() => { state.q = input.value.trim().normalize('NFC'); state.page = 1; sync(); load(); }, 250));
   posSelect.addEventListener('change', () => { state.pos = posSelect.value; state.page = 1; sync(); load(); });
 
   async function load() {

@@ -82,8 +82,10 @@ def handle(route):
             if k in ('select', 'order', 'limit', 'offset'): continue
             rows = [r for r in rows if match(r, k, vals[0])]
         if 'order' in qs:
-            col, _, d = qs['order'][0].split(',')[0].partition('.')
-            rows.sort(key=lambda r: str(r.get(col) or ''), reverse=(d == 'desc'))
+            # like PostgREST: every comma-separated key counts (last key first for a stable sort); numbers sort as numbers
+            for part in reversed(qs['order'][0].split(',')):
+                col, _, d = part.partition('.')
+                rows.sort(key=lambda r: ((0, r[col]) if isinstance(r.get(col), (int, float)) else (1, str(r.get(col) or ''))), reverse=(d == 'desc'))
         off = int(qs.get('offset', ['0'])[0]); lim = int(qs.get('limit', ['1000'])[0])
         page = rows[off:off + lim]
         hdr = dict(cors); hdr['content-range'] = f'{off}-{off + max(len(page) - 1, 0)}/{len(rows)}'
@@ -156,6 +158,31 @@ def main():
 
         page.goto(base + '#/orthography'); page.wait_for_selector('h1')
         check('orthography: empty state, nothing invented', 'has not been published yet' in page.inner_text('#app') and page.locator('.letter-tile').count() == 0)
+        # ---- orthography with v0.3-shaped data (alphabet order, statuses, auxiliary letter)
+        ALPHA = 'a b d e f g h ħ i j k l m n q r s ṣ t ț u w x y z ğ ɛ'.split()
+        EST = set('g j q s ṣ t ț u x'.split()); VOW = set('a e i u'.split())
+        DATA['orthography_letters'] = [
+            {'id': 'L%d' % i, 'glyph': g, 'uppercase': g.upper(), 'name': None, 'kind': 'vowel' if g in VOW else 'consonant',
+             'ipa_values': [], 'description': 'TEST ' + g, 'examples': [],
+             'resolution': 'established' if g in EST else ('unresolved' if g == 'ħ' else 'proposed'),
+             'status': 'published', 'sort_order': (i + 1) * 10}
+            for i, g in enumerate(ALPHA)] + [
+            {'id': 'LC', 'glyph': 'c', 'uppercase': 'C', 'name': None, 'kind': 'auxiliary', 'ipa_values': [], 'description': 'TEST aux',
+             'examples': [], 'resolution': 'partially_established', 'status': 'published', 'sort_order': 1000}]
+        DATA['orthography_rules'] = [{'id': 'R1', 'category': 'gemination', 'title': 'Gemination (provisional)', 'body': 'TEST body',
+                                      'examples': [], 'resolution': 'provisional', 'status': 'published', 'sort_order': 80}]
+        page.goto(base + '#/orthography'); page.reload(); page.wait_for_selector('.letter-tile')
+        glyphs = page.locator('.letter-tile .glyph').all_inner_texts()
+        core = [g.split()[0] for g in glyphs][:len(ALPHA)]
+        check('orthography: core alphabet shown as ONE list in v0.3 order (not split by vowel/consonant)', core == ALPHA, str(core))
+        check('orthography: ṣ directly after s, ț directly after t', core[core.index('s') + 1] == 'ṣ' and core[core.index('t') + 1] == 'ț')
+        txt = page.inner_text('#app')
+        check('orthography: auxiliary letter C in its own section, after the core alphabet',
+              'Auxiliary letter' in txt and [g.split()[0] for g in glyphs][-1] == 'c')
+        check('orthography: all decision statuses are labelled', all(w in txt for w in ['Established', 'Proposed', 'Unresolved', 'Partially established', 'Provisional']))
+        check('orthography: work-in-progress notice covers non-established items', 'are not final' in txt)
+        check('orthography: Tunsi wording, no Arabic-script field shown as a label', 'Tunsi' in txt and 'Arabic script' not in txt)
+        DATA['orthography_letters'] = []; DATA['orthography_rules'] = []
         page.goto(base + '#/research'); page.wait_for_selector('h1')
         check('research: empty state', 'No research articles' in page.inner_text('#app'))
         page.goto(base + '#/sources'); page.wait_for_selector('h1')

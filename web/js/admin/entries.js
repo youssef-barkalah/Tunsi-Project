@@ -48,7 +48,7 @@ async function entryList({ query }) {
 
 function newEntryForm() {
   const f = buildForm([
-    { name: 'headword', label: 'Headword (established Tounsi orthography)', required: true, hint: 'Enter it exactly as the orthography prescribes. You can add alternative spellings afterwards.' },
+    { name: 'headword', label: 'Headword (Tunsi orthography)', required: true, spelling: true, hint: 'Enter it exactly as the orthography prescribes. You can add alternative spellings afterwards.' },
     { name: 'part_of_speech', label: 'Part of speech' },
     { name: 'definition', label: 'Definition (optional, English)', type: 'textarea', hint: 'Leave empty if unknown. Nothing is invented for you.' },
   ]);
@@ -70,7 +70,7 @@ function newEntryForm() {
 
 const CHILDREN = (ctx) => [
   { table: 'alternative_spellings', title: 'Alternative spellings', claimField: 'alternative_spelling', order: 'spelling.asc',
-    fields: [{ name: 'spelling', label: 'Spelling', required: true },
+    fields: [{ name: 'spelling', label: 'Spelling', required: true, spelling: true },
       { name: 'kind', label: 'Kind', type: 'select', options: optsFrom(['alternative', 'regional', 'historical', 'other']) },
       { name: 'region', label: 'Region' }, { name: 'notes', label: 'Notes', type: 'textarea' },
       { name: 'info_type', label: 'Evidence type', type: 'select', options: INFO, default: 'alternative_spelling' }],
@@ -110,7 +110,7 @@ const CHILDREN = (ctx) => [
       { name: 'confidence_note', label: 'Confidence note' }],
     summary: (r) => (INFLUENCE_LABEL[r.influence] || r.influence) + (r.source_form ? ' · ' + r.source_form : '') + ' [' + (INFO_LABEL[r.info_type] || r.info_type) + ']' },
   { table: 'regional_variations', title: 'Regional variations', claimField: 'regional_variation', order: 'region.asc',
-    fields: [{ name: 'region', label: 'Region', required: true }, { name: 'form', label: 'Form', required: true },
+    fields: [{ name: 'region', label: 'Region', required: true }, { name: 'form', label: 'Form', required: true, spelling: true },
       { name: 'ipa', label: 'IPA' }, { name: 'notes', label: 'Notes', type: 'textarea' },
       { name: 'info_type', label: 'Evidence type', type: 'select', options: INFO, default: 'regional_observation' }],
     summary: (r) => r.region + ': ' + r.form },

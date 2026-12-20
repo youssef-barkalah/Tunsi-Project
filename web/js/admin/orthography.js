@@ -1,21 +1,24 @@
-// Orthography manager. NOTHING is pre-filled: the alphabet and rules come from
-// the project's established draft, entered by the administrator. Every item
-// defaults to "unresolved" and "draft" so nothing is published as final by accident.
+// Orthography manager. Content comes from docs/orthography/TUNSI_ORTHOGRAPHY_v0.3.md (migration 0007).
+// New items default to "unresolved" and "draft" so nothing is published as final by accident.
 import { h, clear, toast, append } from '../util.js';
 import { db, eq } from '../api.js';
 import { resolutionBadge, statusBadge } from '../ui.js';
 import { RULE_CATEGORIES } from '../views/sections.js';
 import { buildForm, opts, guarded, friendlyError } from './forms.js';
 
-const KINDS = [['vowel', 'Vowel'], ['consonant', 'Consonant'], ['custom', 'Custom letter'], ['digraph', 'Digraph'], ['other', 'Other symbol']];
-const RES = [['unresolved', 'Unresolved (still being decided)'], ['established', 'Established (confirmed)']];
+const KINDS = [['vowel', 'Vowel'], ['consonant', 'Consonant'], ['custom', 'Custom letter'], ['digraph', 'Digraph'], ['auxiliary', 'Auxiliary letter'], ['other', 'Other symbol']];
+const RES = [
+  ['unresolved', 'Unresolved (still being decided)'], ['provisional', 'Provisional (under consideration)'],
+  ['proposed', 'Proposed (working proposal)'], ['partially_established', 'Partially established'],
+  ['established', 'Established (confirmed by the owner)'],
+];
 const STATUS = [['draft', 'Draft (hidden)'], ['published', 'Published'], ['unpublished', 'Unpublished']];
 
 const SETS = {
   letters: {
     table: 'orthography_letters', title: 'Letters & sounds', order: 'sort_order.asc,glyph.asc',
     fields: [
-      { name: 'glyph', label: 'Letter / symbol', required: true }, { name: 'uppercase', label: 'Uppercase form' }, { name: 'name', label: 'Name' },
+      { name: 'glyph', label: 'Letter / symbol (lowercase)', required: true, spelling: false }, { name: 'uppercase', label: 'Uppercase form' }, { name: 'name', label: 'Name' },
       { name: 'kind', label: 'Kind', type: 'select', options: KINDS, default: 'other' },
       { name: 'ipa_values', label: 'IPA sounds', type: 'list', hint: 'Comma separated, without slashes.' },
       { name: 'description', label: 'Description / notes', type: 'textarea' },
@@ -73,7 +76,7 @@ export async function orthographySection({ query, rerender }) {
 
   return h('div', { class: 'stack' },
     h('h2', null, 'Orthography'),
-    h('div', { class: 'notice info' }, 'Nothing here is pre-filled. Enter the established Tounsi orthography exactly as decided. Keep items “Unresolved” until you confirm them; they are shown to visitors as work in progress, never as final.'),
+    h('div', { class: 'notice info' }, 'Entered from the working draft (version 0.3) exactly as written. Only the owner changes a decision status. Items that are not “Established” are shown to visitors as work in progress, never as final. Items stay hidden (Draft) until you publish them.'),
     h('div', { class: 'chips' }, [['letters', 'Letters & sounds'], ['rules', 'Rules & conventions']].map(([k, label]) =>
       h('a', { class: 'chip', href: '#/admin/orthography?tab=' + k, 'aria-current': key === k ? 'page' : null }, label))),
     area);

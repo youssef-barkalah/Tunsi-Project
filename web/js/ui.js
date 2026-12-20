@@ -42,7 +42,11 @@ export const TOPIC_LABEL = {
 
 export const researchBadge = (s) => h('span', { class: 'badge ' + s, title: 'Research status' }, RESEARCH_LABEL[s] || titleCase(s));
 export const statusBadge = (s) => h('span', { class: 'badge ' + s }, titleCase(s));
-export const resolutionBadge = (r) => h('span', { class: 'badge ' + r }, r === 'established' ? 'Established' : 'Unresolved');
+export const RESOLUTION_LABEL = {
+  established: 'Established', proposed: 'Proposed', partially_established: 'Partially established',
+  provisional: 'Provisional', unresolved: 'Unresolved',
+};
+export const resolutionBadge = (r) => h('span', { class: 'badge ' + r, title: 'Decision status' }, RESOLUTION_LABEL[r] || titleCase(r));
 
 export function infoChip(t) {
   if (!t) return null;
