@@ -242,3 +242,18 @@ details.more:has([aria-current="page"]) > summary { color: var(--ink); backgroun
 .top-nav > a { white-space: nowrap; padding: .4rem .5rem; }
 @media (min-width: 1000px) { .top-nav { font-size: 1rem; gap: .25rem; } .top-nav > a { padding: .4rem .8rem; } }
 .icon-btn { flex: none; }
+
+/* ---- Word Builder (Stage 3B) ---- */
+.wb-layout { display: grid; gap: 1.25rem; }
+@media (min-width: 960px) { .wb-layout { grid-template-columns: minmax(0, 1fr) 20rem; align-items: start; } .wb-layout > :last-child { position: sticky; top: 1rem; } }
+.wb-row { border: 1px solid var(--line); border-radius: var(--radius, 8px); padding: .75rem .9rem; margin: 0 0 .75rem; min-inline-size: 0; }
+.wb-row legend { padding: 0 .35rem; color: var(--muted); font-size: .85rem; }
+.wb-grid { display: grid; gap: 0 1rem; }
+@media (min-width: 640px) { .wb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.wb-row details { margin: .25rem 0 .75rem; } .wb-row summary { cursor: pointer; color: var(--muted); font-size: .85rem; margin-bottom: .5rem; }
+.wb-bar { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; padding: .6rem 0; background: var(--bg); border-top: 1px solid var(--line); }
+.wb-status { color: var(--muted); font-size: .9rem; }
+.wb-diff { margin: 0; padding-left: 1.1rem; } .wb-diff li { margin: .2rem 0; overflow-wrap: anywhere; }
+.wordbuilder select, .wordbuilder input[type=text], .wordbuilder input[type=number], .wordbuilder textarea { max-width: 100%; }
+.notice.ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+.wordbuilder button, .wordbuilder .field, .wordbuilder fieldset, .wordbuilder summary { scroll-margin-block: 6rem; }

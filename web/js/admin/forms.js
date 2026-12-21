@@ -103,6 +103,7 @@ export async function guarded(button, fn, okMessage) {
 
 export function friendlyError(err) {
   if (err?.offline) return err.message;
+  if (/draft revision/.test(err?.message || '')) return err.message;
   if (err?.denied) return 'Not allowed. Sign in as the administrator.';
   const c = err?.code;
   if (c === '23505') return 'That value already exists (duplicate).';

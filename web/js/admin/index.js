@@ -8,7 +8,7 @@ import { errorPanel } from '../router.js';
 import { friendlyError, guarded } from './forms.js';
 
 const SECTIONS = [
-  ['', 'Overview'], ['entries', 'Entries'], ['sources', 'Sources'], ['orthography', 'Orthography'],
+  ['', 'Overview'], ['words', 'Words'], ['entries', 'Entries (classic)'], ['sources', 'Sources'], ['orthography', 'Orthography'],
   ['research', 'Research'], ['history', 'History'], ['backup', 'Backup'], ['account', 'Account'],
 ];
 
@@ -33,6 +33,7 @@ export async function adminRoute(ctx) {
   let body;
   switch (section) {
     case '': body = overviewView(overview); break;
+    case 'words': body = await (await import('./wordbuilder.js')).wordsSection(ctx); break;
     case 'entries': body = await (await import('./entries.js')).entriesSection(ctx); break;
     case 'sources': body = await (await import('./sources.js')).sourcesSection(ctx); break;
     case 'orthography': body = await (await import('./orthography.js')).orthographySection(ctx); break;
@@ -101,7 +102,8 @@ function overviewView(o) {
   const stat = (label, value, href) => h(href ? 'a' : 'div', { class: 'card', href }, h('div', { class: 'stat' }, String(value)), h('div', { class: 'muted' }, label));
   return h('div', { class: 'stack-lg' },
     h('div', { class: 'row' },
-      h('a', { class: 'btn primary', href: '#/admin/entries/new' }, '+ Add entry'),
+      h('a', { class: 'btn primary', href: '#/admin/words/new' }, '+ New word'),
+      h('a', { class: 'btn', href: '#/admin/entries/new' }, '+ Add entry'),
       h('a', { class: 'btn', href: '#/admin/sources/new' }, '+ Add source'),
       h('a', { class: 'btn', href: '#/admin/backup' }, 'Back up now')),
     h('div', { class: 'grid cols-4' },

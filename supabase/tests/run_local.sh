@@ -33,7 +33,7 @@ for f in "$ROOT"/supabase/migrations/*.sql; do
   echo "== migrate: $(basename "$f") =="; "${PSQL[@]}" -d tunsi_test -f "$f"
 done
 STATUS=0
-for suite in rls_tests backup_tests orthography_tests dictionary_tests revision_tests; do
+for suite in rls_tests backup_tests orthography_tests dictionary_tests revision_tests word_tests; do
   echo "== $suite =="
   OUT="$WORK/$suite.out"; ERR="$WORK/$suite.err"; S=0
   "${PSQL[@]}" -d tunsi_test -t -A -f "$ROOT/supabase/tests/$suite.sql" >"$OUT" 2>"$ERR" || S=$?

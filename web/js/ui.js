@@ -32,7 +32,7 @@ export const FIELD_LABEL = {
 };
 export const INFLUENCE_LABEL = {
   arabic: 'Arabic', amazigh: 'Amazigh', french: 'French', italian: 'Italian', turkish: 'Turkish',
-  spanish: 'Spanish', maltese: 'Maltese', other: 'Other', unknown: 'Unknown',
+  spanish: 'Spanish', maltese: 'Maltese', english: 'English', other: 'Other', unknown: 'Unknown',
 };
 export const TOPIC_LABEL = {
   arabic_roots: 'Arabic roots', amazigh: 'Amazigh influences', french: 'French influences', italian: 'Italian influences',
