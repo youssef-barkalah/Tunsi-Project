@@ -290,7 +290,7 @@ select tunsi_tests.affects('admin: can add a register', $$insert into public.reg
 select tunsi_tests.affects('admin: can edit a region label', $$update public.regions set name = 'TEST renamed' where name = 'TEST new region'$$, 1);
 select tunsi_tests.affects('admin: can retire a category without deleting it', $$update public.categories set is_active = false where key = 'idiom'$$, 1);
 select tunsi_tests.affects('admin: can feature a word', $$update public.entries set is_featured = true where id = 'e4000000-0000-0000-0000-000000000001'$$, 1);
-select tunsi_tests.affects('admin: can add a synonym', $$insert into public.related_terms (entry_id, relation, term) values ('e4000000-0000-0000-0000-000000000001', 'synonym', 'tsyn9')$$, 1);
+select tunsi_tests.affects('admin: can add a synonym (draft word; a published word needs a revision since 0009)', $$insert into public.related_terms (entry_id, relation, term) values ('e2000000-0000-0000-0000-000000000001', 'synonym', 'tsyn9')$$, 1);
 reset role;
 select tunsi_tests.is_true('history: changes to the new tables are logged',
   $$(select count(*) filter (where table_name = 'categories') >= 1 and count(*) filter (where table_name = 'related_terms') >= 1 and count(*) filter (where table_name = 'regions') >= 1 from public.revision_history)$$);

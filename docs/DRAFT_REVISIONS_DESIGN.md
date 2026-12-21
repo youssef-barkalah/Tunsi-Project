@@ -1,4 +1,6 @@
-# Draft revisions of published words (design, not implemented)
+# Draft revisions of published words (design approved 2026-12-20; implemented in migration 0009, NOT applied)
+
+See `docs/PHASE3A_REVISIONS.md` for what was built, the security analysis, rollback and test results. Where the two differ, that file is current: the guard is role-based (no flag or setting exists), and research status counts as content.
 
 Requirement (owner, 2026-12-20): saving an edit to a published word creates a draft revision. The public version stays unchanged until the owner explicitly publishes the revision. Revision history is kept.
 

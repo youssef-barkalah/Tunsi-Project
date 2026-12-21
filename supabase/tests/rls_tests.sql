@@ -196,18 +196,25 @@ select tunsi_tests.affects ('admin: can publish entry',
   $$update public.entries set status = 'published' where id = 'e0000000-0000-0000-0000-0000000000a1'$$, 1);
 select tunsi_tests.rows_is ('admin: published_at set automatically',
   $$select 1 from public.entries where id = 'e0000000-0000-0000-0000-0000000000a1' and published_at is not null$$, 1);
-select tunsi_tests.succeeds('admin: can attach a source claim to ONE field',
+select tunsi_tests.denied ('admin: cannot attach a claim directly to a PUBLISHED word (draft revision required, 0009)',
   $$insert into public.entry_source_claims (entry_id, source_id, field, target_table, target_id)
     select entry_id, '50000000-0000-0000-0000-000000000001', 'definition', 'definitions', id
     from public.definitions where definition = 'TEST definition (published)'$$);
+select tunsi_tests.succeeds('admin: can attach a source claim to ONE field (draft word)',
+  $$insert into public.entries (id, headword) values ('e0000000-0000-0000-0000-0000000000a2', 'TESTclaimdraft');
+    insert into public.definitions (id, entry_id, definition) values ('d0000000-0000-0000-0000-0000000000a2', 'e0000000-0000-0000-0000-0000000000a2', 'TEST draft def');
+    insert into public.entry_source_claims (entry_id, source_id, field, target_table, target_id)
+    values ('e0000000-0000-0000-0000-0000000000a2', '50000000-0000-0000-0000-000000000001', 'definition', 'definitions', 'd0000000-0000-0000-0000-0000000000a2')$$);
 select tunsi_tests.fails_with('admin: claim target must exist and belong to the same entry',
   $$insert into public.entry_source_claims (entry_id, source_id, field, target_table, target_id)
     values ('e0000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001', 'definition',
             'definitions', '00000000-0000-0000-0000-00000000dead')$$, '23503');
 select tunsi_tests.fails_with('admin: cannot mark entry verified without a source claim',
   $$update public.entries set research_status = 'verified' where id = 'e0000000-0000-0000-0000-0000000000a1'$$, '23514');
-select tunsi_tests.succeeds('admin: can mark verified once a claim exists',
+select tunsi_tests.denied ('admin: research status of a PUBLISHED word is content (draft revision required, 0009)',
   $$update public.entries set research_status = 'verified' where id = 'e0000000-0000-0000-0000-000000000001'$$);
+select tunsi_tests.succeeds('admin: can mark verified once a claim exists (draft word)',
+  $$update public.entries set research_status = 'verified' where id = 'e0000000-0000-0000-0000-0000000000a2'$$);
 select tunsi_tests.fails_with('admin: javascript: URLs rejected on sources',
   $$insert into public.sources (title, source_type, url) values ('x', 'website', 'javascript:alert(1)')$$, '23514');
 select tunsi_tests.fails_with('admin: AI is not a valid source type',
