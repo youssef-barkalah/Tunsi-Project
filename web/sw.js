@@ -10,7 +10,7 @@
 // offline edit can never overwrite newer cloud data.
 //
 // Bump VERSION whenever shell files change so old caches are removed.
-const VERSION = 'tunsi-shell-v5';
+const VERSION = 'tunsi-shell-v6';
 
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',

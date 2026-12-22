@@ -1,5 +1,5 @@
 import { h } from '../util.js';
-import { db } from '../api.js';
+import { db, eq } from '../api.js';
 import { go } from '../router.js';
 import { researchBadge, empty } from '../ui.js';
 
@@ -22,6 +22,10 @@ export async function homeView() {
     select: 'id,headword,part_of_speech,research_status,published_at',
     order: 'published_at.desc', limit: 6,
   });
+  // Featured words: chosen one by one in the Studio. (Before migration 0008 the column does not exist: show none.)
+  const featured = await db.select('entries', {
+    select: 'id,headword,part_of_speech,research_status', filters: { is_featured: eq('true') }, order: 'sort_key.asc,headword.asc', limit: 6,
+  }).catch(() => ({ data: [] }));
 
   return {
     title: null,
@@ -36,6 +40,13 @@ export async function homeView() {
       h('section', { 'aria-label': 'Sections' },
         h('div', { class: 'grid cols-2' }, SECTIONS.map(([href, title, text]) =>
           h('a', { class: 'card', href }, h('h2', null, title), h('p', { class: 'muted' }, text))))),
+
+      featured.data.length ? h('section', { 'aria-label': 'Featured words' },
+        h('div', { class: 'section-title' }, h('h2', null, 'Featured words'), h('a', { href: '#/dictionary' }, 'Browse all →')),
+        h('div', { class: 'grid cols-3' }, featured.data.map((e) =>
+          h('a', { class: 'card', href: '#/word/' + e.id },
+            h('div', { class: 'headword' }, h('span', { class: 'word-row' }, h('strong', null, e.headword))),
+            h('div', { class: 'row' }, e.part_of_speech ? h('span', { class: 'muted small' }, e.part_of_speech) : null, researchBadge(e.research_status)))))) : null,
 
       h('section', null,
         h('div', { class: 'section-title' }, h('h2', null, 'Recently published'), h('a', { href: '#/dictionary' }, 'Browse all →')),

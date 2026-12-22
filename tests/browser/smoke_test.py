@@ -46,7 +46,7 @@ DATA = {
 
 def match(row, key, expr):
     v = row.get(key)
-    if expr.startswith('eq.'): return str(v) == expr[3:]
+    if expr.startswith('eq.'): return str(v).lower() == expr[3:].lower() if isinstance(v, bool) else str(v) == expr[3:]
     if expr.startswith('neq.'): return str(v) != expr[4:]
     if expr == 'is.null': return v is None
     if expr == 'not.is.null': return v is not None
@@ -67,11 +67,17 @@ def handle(route):
     if req.method == 'OPTIONS':
         return route.fulfill(status=204, headers=cors)
     qs = urllib.parse.parse_qs(url.query)
-    if url.path.startswith('/rest/v1/rpc/search_entries'):
+    if url.path.startswith('/rest/v1/rpc/suggest_entries'):
+        return route.fulfill(status=200, headers=cors, content_type='application/json', body='[]')
+    if url.path.startswith('/rest/v1/rpc/search_dictionary'):
         body = json.loads(req.post_data or '{}'); q = body['p_query'].lower()
-        rows = [dict(id=e['id'], headword=e['headword'], part_of_speech=e['part_of_speech'], research_status=e['research_status'],
-                     matched_form=e['headword'], match_rank=3) for e in DATA['entries'] if q in e['headword'].lower()
-                or any(q in a['spelling'].lower() for a in DATA['alternative_spellings'] if a['entry_id'] == e['id'])]
+        rows = []
+        for e in DATA['entries']:
+            alt = [a['spelling'] for a in DATA['alternative_spellings'] if a['entry_id'] == e['id'] and q in a['spelling'].lower()]
+            if q in e['headword'].lower(): rows.append(dict(id=e['id'], headword=e['headword'], part_of_speech=e['part_of_speech'], research_status=e['research_status'],
+                                                              matched_form=e['headword'], matched_kind='headword', match_rank=3))
+            elif alt: rows.append(dict(id=e['id'], headword=e['headword'], part_of_speech=e['part_of_speech'], research_status=e['research_status'],
+                                       matched_form=alt[0], matched_kind='alternative_spelling', match_rank=4))
         return route.fulfill(status=200, headers=cors, content_type='application/json', body=json.dumps(rows))
     if url.path.startswith('/rest/v1/rpc/admin_overview'):
         return route.fulfill(status=403, headers=cors, content_type='application/json', body=json.dumps({'code': '42501', 'message': 'permission denied'}))

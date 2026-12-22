@@ -8,29 +8,56 @@ import { searchForm } from './home.js';
 
 const PAGE = 20;
 
+// What a search hit matched, in words (the strict Tunsi spelling is never folded; only English/French meaning text is).
+const MATCH_LABEL = {
+  alternative_spelling: 'matches spelling', related_term: 'matches related word', related_word: 'matches related word',
+  translation: 'matches translation', definition: 'matches meaning',
+};
+
 // ------------------------------------------------------------------ list ----
 
 export async function dictionaryView({ query }) {
   const state = {
-    q: (query.q || '').trim(),
+    q: (query.q || '').trim().normalize('NFC'),
     status: Object.keys(RESEARCH_LABEL).includes(query.status) ? query.status : '',
-    pos: query.pos || '',
+    cat: isUuid(query.cat || '') ? query.cat : '',
+    letter: (query.letter || '').trim().normalize('NFC').slice(0, 2),
     page: Math.max(1, parseInt(query.page || '1', 10) || 1),
   };
 
   const results = h('div', { 'aria-live': 'polite' });
-  const input = h('input', { type: 'search', value: state.q, placeholder: 'Search by spelling, including alternative spellings…', 'aria-label': 'Search the dictionary', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search' });
-  const posSelect = h('select', { 'aria-label': 'Filter by part of speech' }, h('option', { value: '' }, 'Any part of speech'));
+  const input = h('input', { type: 'search', value: state.q, placeholder: 'Search a word or a meaning…', 'aria-label': 'Search the dictionary', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search' });
+  const catSelect = h('select', { 'aria-label': 'Filter by word class' }, h('option', { value: '' }, 'Any word class'));
+  const letterBar = h('nav', { class: 'chips', 'aria-label': 'Browse by letter', hidden: true });
   const statusChips = Object.entries(RESEARCH_LABEL).map(([k, label]) =>
     h('button', { class: 'chip chip-btn', type: 'button', 'aria-pressed': String(state.status === k), onclick: () => { state.status = state.status === k ? '' : k; state.page = 1; sync(); load(); } }, label));
+  const catName = new Map();
 
   const sync = () => {
-    setQuery({ q: state.q, status: state.status, pos: state.pos, page: state.page > 1 ? String(state.page) : '' });
+    setQuery({ q: state.q, status: state.status, cat: state.cat, letter: state.q ? '' : state.letter, page: state.page > 1 ? String(state.page) : '' });
     statusChips.forEach((c, i) => c.setAttribute('aria-pressed', String(state.status === Object.keys(RESEARCH_LABEL)[i])));
+    drawLetters();
   };
 
   input.addEventListener('input', debounce(() => { state.q = input.value.trim().normalize('NFC'); state.page = 1; sync(); load(); }, 250));
-  posSelect.addEventListener('change', () => { state.pos = posSelect.value; state.page = 1; sync(); load(); });
+  catSelect.addEventListener('change', () => { state.cat = catSelect.value; state.page = 1; sync(); load(); });
+
+  let letters = [];
+  function drawLetters() {
+    clear(letterBar);
+    letterBar.hidden = !letters.length || !!state.q;
+    if (letterBar.hidden) return;
+    letterBar.append(h('button', { class: 'chip chip-btn', type: 'button', 'aria-pressed': String(!state.letter), onclick: () => { state.letter = ''; state.page = 1; sync(); load(); } }, 'All'));
+    for (const g of letters) letterBar.append(h('button', { class: 'chip chip-btn', type: 'button', 'aria-pressed': String(state.letter === g), onclick: () => { state.letter = state.letter === g ? '' : g; state.page = 1; sync(); load(); } }, g));
+  }
+
+  const rowView = (e, previews) => h('li', null, h('a', { class: 'word-row', href: '#/word/' + e.id },
+    h('strong', null, e.headword),
+    h('span', { class: 'row' },
+      (catName.get(e.category_id) || e.part_of_speech) ? h('span', { class: 'muted small' }, catName.get(e.category_id) || e.part_of_speech) : null,
+      researchBadge(e.research_status),
+      e.matched_kind && MATCH_LABEL[e.matched_kind] ? h('span', { class: 'chip' }, MATCH_LABEL[e.matched_kind] + ': ' + e.matched_form) : null),
+    previews.get(e.id) ? h('span', { class: 'muted' }, previews.get(e.id)) : null));
 
   async function load() {
     clear(results).appendChild(h('div', { class: 'skeleton' }));
@@ -38,17 +65,17 @@ export async function dictionaryView({ query }) {
       let rows, total = null, hasMore = false;
       const offset = (state.page - 1) * PAGE;
       if (state.q) {
-        const data = await db.rpc('search_entries', {
-          p_query: state.q, p_research_status: state.status || null, p_part_of_speech: state.pos || null,
-          p_limit: PAGE + 1, p_offset: offset,
+        const data = await db.rpc('search_dictionary', {
+          p_query: state.q, p_category: state.cat || null, p_research_status: state.status || null, p_limit: PAGE + 1, p_offset: offset,
         });
         hasMore = data.length > PAGE; rows = data.slice(0, PAGE);
       } else {
         const filters = {};
         if (state.status) filters.research_status = eq(state.status);
-        if (state.pos) filters.part_of_speech = eq(state.pos);
+        if (state.cat) filters.category_id = eq(state.cat);
+        if (state.letter) filters.headword = 'ilike.' + state.letter.replace(/[*%_\\,()]/g, '') + '*';
         const r = await db.select('entries', {
-          select: 'id,headword,part_of_speech,research_status', filters, order: 'headword.asc',
+          select: 'id,headword,part_of_speech,category_id,research_status', filters, order: 'sort_key.asc,headword.asc',
           limit: PAGE, offset, count: true,
         });
         rows = r.data; total = r.count; hasMore = total != null ? offset + rows.length < total : rows.length === PAGE;
@@ -56,19 +83,13 @@ export async function dictionaryView({ query }) {
       const previews = await previewDefinitions(rows.map((r) => r.id));
       clear(results);
       if (!rows.length) {
-        results.appendChild(empty(state.q ? 'No published entry matches “' + state.q + '”. Try a different spelling or fewer letters.' : 'No entries have been published yet.'));
+        results.appendChild(empty(state.q ? 'No published entry matches “' + state.q + '”.' : 'No entries match this filter.'));
+        if (state.q && state.page === 1 && state.q.length >= 3) await didYouMean(state.q);
         return;
       }
       results.appendChild(h('p', { class: 'muted small' },
-        state.q ? 'Results for “' + state.q + '”' + (state.page > 1 ? ' · page ' + state.page : '') : (total != null ? total + ' published ' + (total === 1 ? 'entry' : 'entries') : 'Published entries')));
-      results.appendChild(h('ul', { class: 'list-plain' }, rows.map((e) =>
-        h('li', null, h('a', { class: 'word-row', href: '#/word/' + e.id },
-          h('strong', null, e.headword),
-          h('span', { class: 'row' },
-            e.part_of_speech ? h('span', { class: 'muted small' }, e.part_of_speech) : null,
-            researchBadge(e.research_status),
-            e.matched_form && e.matched_form !== e.headword ? h('span', { class: 'chip' }, 'matches spelling: ' + e.matched_form) : null),
-          previews.get(e.id) ? h('span', { class: 'muted' }, previews.get(e.id)) : null)))));
+        state.q ? 'Results for “' + state.q + '”' + (state.page > 1 ? ' · page ' + state.page : '') : (total != null ? total + ' published ' + (total === 1 ? 'entry' : 'entries') + (state.letter ? ' starting with ' + state.letter : '') : 'Published entries')));
+      results.appendChild(h('ul', { class: 'list-plain' }, rows.map((e) => rowView(e, previews))));
       results.appendChild(h('div', { class: 'row between' },
         state.page > 1 ? h('button', { class: 'btn small', type: 'button', onclick: () => { state.page--; sync(); load(); window.scrollTo(0, 0); } }, '← Previous') : h('span'),
         hasMore ? h('button', { class: 'btn small', type: 'button', onclick: () => { state.page++; sync(); load(); window.scrollTo(0, 0); } }, 'Next →') : h('span')));
@@ -77,19 +98,35 @@ export async function dictionaryView({ query }) {
     }
   }
 
-  // Populate part-of-speech filter from published data (best effort).
-  db.select('entries', { select: 'part_of_speech', filters: { part_of_speech: 'not.is.null' }, limit: 1000 }).then(({ data }) => {
-    [...new Set(data.map((d) => d.part_of_speech))].sort().forEach((p) => posSelect.appendChild(h('option', { value: p, selected: p === state.pos }, p)));
-  }).catch(() => {});
+  // Shown only when there is NO exact match, and kept apart from results: these are near spellings, not matches.
+  async function didYouMean(q) {
+    try {
+      const sug = await db.rpc('suggest_entries', { p_query: q, p_limit: 5 });
+      if (!sug.length || state.q !== q) return;
+      results.appendChild(h('section', { class: 'notice info', 'aria-label': 'Similar spellings' },
+        h('p', null, h('strong', null, 'Did you mean'), ' (similar spellings, not matches):'),
+        h('ul', { class: 'list-plain' }, sug.map((s) => h('li', null, h('a', { href: '#/word/' + s.id }, s.suggested_form || s.headword),
+          s.suggested_form && s.suggested_form !== s.headword ? h('span', { class: 'muted small' }, ' (spelling of ' + s.headword + ')') : null)))));
+    } catch (e) { /* suggestions are optional */ }
+  }
 
-  load();
+  // Word classes, and the letters of the PUBLISHED alphabet (none shown until the alphabet is published).
+  Promise.all([
+    db.select('categories', { select: 'id,name', filters: { is_active: eq('true') }, order: 'sort_order.asc' }).catch(() => ({ data: [] })),
+    db.select('orthography_letters', { select: 'glyph,sort_order', order: 'sort_order.asc' }).catch(() => ({ data: [] })),
+  ]).then(([cats, lets]) => {
+    for (const c of cats.data) { catName.set(c.id, c.name); catSelect.appendChild(h('option', { value: c.id, selected: c.id === state.cat }, c.name)); }
+    letters = lets.data.map((l) => l.glyph);
+    drawLetters(); load();
+  });
   return {
     title: 'Dictionary',
     node: h('div', { class: 'stack' },
       h('h1', null, 'Dictionary'),
       h('div', { class: 'searchbar' }, input),
-      h('div', { class: 'row' }, h('div', { class: 'chips', role: 'group', 'aria-label': 'Filter by research status' }, statusChips), posSelect),
-      h('p', { class: 'muted small' }, 'Matches the main spelling and recorded alternative spellings. Regional and alternative forms are kept as documented; none is treated as the only correct one.'),
+      h('div', { class: 'row' }, h('div', { class: 'chips', role: 'group', 'aria-label': 'Filter by research status' }, statusChips), catSelect),
+      letterBar,
+      h('p', { class: 'muted small' }, 'Tunsi spellings are matched exactly: s and ṣ, t and ț are different letters. English and French meanings are matched without accents. Alternative and regional forms are kept as documented; none is treated as the only correct one.'),
       results),
   };
 }
@@ -118,7 +155,7 @@ export async function entryView({ params }) {
   if (!entry) return notFound();
 
   const byEntry = { entry_id: eq(id) };
-  const [alts, defs, exs, trs, prons, origins, regs, relOut, relIn, claims, notes] = await Promise.all([
+  const [alts, defs, exs, trs, prons, origins, regs, relOut, relIn, claims, notes, terms, cls] = await Promise.all([
     db.select('alternative_spellings', { filters: byEntry, order: 'spelling.asc' }),
     db.select('definitions', { filters: byEntry, order: 'sense_number.asc' }),
     db.select('examples', { filters: byEntry, order: 'sort_order.asc' }),
@@ -130,10 +167,12 @@ export async function entryView({ params }) {
     db.select('related_words', { filters: { related_entry_id: eq(id) } }),
     db.select('entry_source_claims', { filters: byEntry }),
     db.select('research_notes', { filters: byEntry }),
+    db.select('related_terms', { filters: byEntry, order: 'term.asc' }).catch(() => ({ data: [] })),
+    classification(entry),
   ]);
 
   const sourceIds = [...new Set(claims.data.map((c) => c.source_id))];
-  const relIds = [...new Set([...relOut.data.map((r) => r.related_entry_id), ...relIn.data.map((r) => r.entry_id)])];
+  const relIds = [...new Set([...relOut.data.map((r) => r.related_entry_id), ...relIn.data.map((r) => r.entry_id), ...terms.data.map((t) => t.linked_entry_id).filter(Boolean)])];
   const [srcs, relEntries] = await Promise.all([
     sourceIds.length ? db.select('sources', { select: 'id,title,author,publication_date,source_type,url', filters: { id: inList(sourceIds) } }) : { data: [] },
     relIds.length ? db.select('entries', { select: 'id,headword', filters: { id: inList(relIds) } }) : { data: [] },
@@ -153,7 +192,7 @@ export async function entryView({ params }) {
     h('p', { class: 'muted small' }, h('a', { href: '#/dictionary' }, '← Dictionary')),
     h('h1', { class: 'headword' }, entry.headword, cit.marks(cit.forField('headword'))),
     h('div', { class: 'row' },
-      entry.part_of_speech ? h('span', { class: 'muted' }, entry.part_of_speech, cit.marks(cit.forField('part_of_speech'))) : null,
+      cls.length ? h('span', { class: 'muted' }, cls.join(' · '), cit.marks(cit.forField('part_of_speech'))) : (entry.part_of_speech ? h('span', { class: 'muted' }, entry.part_of_speech, cit.marks(cit.forField('part_of_speech'))) : null),
       researchBadge(entry.research_status)),
     alts.data.length ? h('div', { class: 'chips', 'aria-label': 'Alternative spellings' }, alts.data.map((a) =>
       h('span', { class: 'chip', title: titleCase(a.kind) + (a.region ? ' · ' + a.region : '') },
@@ -178,7 +217,7 @@ export async function entryView({ params }) {
   const renderExample = (x) => h('li', null,
     h('span', { class: 'pre' }, x.sentence), cit.marks(cit.forRow('examples', x.id)),
     trOfExample(x.id).length ? h('div', { class: 'muted small' }, trOfExample(x.id).map((t) =>
-      h('div', null, h('span', { class: 'chip' }, t.language.toUpperCase()), ' ', t.text, cit.marks(cit.forRow('translations', t.id))))) : null,
+      h('div', null, h('span', { class: 'chip' }, langLabel(t)), ' ', t.text, cit.marks(cit.forRow('translations', t.id))))) : null,
     x.notes ? h('div', { class: 'muted small' }, x.notes) : null);
 
   const defBlock = section('Meaning', cit.marks(cit.forField('definition')), defs.data.map((d) =>
@@ -195,13 +234,14 @@ export async function entryView({ params }) {
 
   const headTr = trs.data.filter((t) => !t.example_id);
   const trBlock = section('Translations', cit.marks(cit.forField('translation')), headTr.map((t) =>
-    claimBlock({ body: h('span', null, h('span', { class: 'chip' }, t.language.toUpperCase()), ' ', t.text), info_type: t.info_type, marks: cit.marks(cit.forRow('translations', t.id)), requireSource: false })));
+    claimBlock({ body: h('span', null, h('span', { class: 'chip' }, langLabel(t)), ' ', t.text), info_type: t.info_type, marks: cit.marks(cit.forRow('translations', t.id)), requireSource: false })));
 
   // ---- origins
   const originBlock = section('Origin & etymology', cit.marks([...cit.forField('origin'), ...cit.forField('etymology')]), origins.data.map((o) =>
     claimBlock({
       body: h('div', null,
-        h('strong', null, INFLUENCE_LABEL[o.influence] || titleCase(o.influence)), cit.marks(cit.forRow('linguistic_origins', o.id)),
+        h('strong', null, o.influence === 'other' && o.other_language_name ? o.other_language_name : (INFLUENCE_LABEL[o.influence] || titleCase(o.influence))), cit.marks(cit.forRow('linguistic_origins', o.id)),
+        o.confidence && o.confidence !== 'unknown' ? h('span', { class: 'chip', title: 'How confident the research is about this origin' }, 'confidence: ' + o.confidence) : null,
         o.source_language || o.source_form ? h('span', { class: 'muted' }, ' · ' + [o.source_language, o.source_form].filter(Boolean).join(' · ')) : null,
         o.etymology ? h('p', { class: 'pre' }, o.etymology) : null,
         o.historical_note ? h('p', { class: 'muted pre' }, o.historical_note) : null),
@@ -215,6 +255,14 @@ export async function entryView({ params }) {
         h('span', { class: 'muted' }, ' · ' + r.region), r.notes ? h('div', { class: 'muted small pre' }, r.notes) : null),
       info_type: r.info_type, marks: null, requireSource: false,
     })));
+
+  // ---- synonyms and antonyms (Tunsi words; a link only when the linked word is published)
+  const TERM_LABEL = { synonym: 'Synonyms', antonym: 'Antonyms', related: 'Related terms' };
+  const termBlock = section('Synonyms and antonyms', null, ['synonym', 'antonym', 'related'].map((rel) => {
+    const rows = terms.data.filter((t) => t.relation === rel);
+    return rows.length ? h('div', null, h('strong', null, TERM_LABEL[rel] + ': '), rows.map((t, i) => [i ? ', ' : '',
+      t.linked_entry_id && names.has(t.linked_entry_id) ? h('a', { href: '#/word/' + t.linked_entry_id }, t.term) : t.term, cit.marks(cit.forRow('related_terms', t.id))])) : null;
+  }));
 
   // ---- related words
   const relRows = [
@@ -237,8 +285,17 @@ export async function entryView({ params }) {
   return {
     title: entry.headword,
     node: h('article', null, header,
-      pronBlock, defBlock, exBlock, trBlock, originBlock, regBlock, relBlock, noteBlock, srcBlock, stray, updatedLine(entry)),
+      pronBlock, defBlock, exBlock, trBlock, termBlock, originBlock, regBlock, relBlock, noteBlock, srcBlock, stray, updatedLine(entry)),
   };
+}
+
+const langLabel = (t) => (t.language === 'other' && t.language_name ? t.language_name : t.language.toUpperCase());
+
+// Word class, subcategory and register names (public lookup tables); missing tables or rows just give nothing.
+async function classification(entry) {
+  const one = async (table, id) => { if (!id) return null; try { return (await db.one(table, { select: 'name', filters: { id: eq(id) } }))?.name || null; } catch (e) { return null; } };
+  const [c, s, r] = await Promise.all([one('categories', entry.category_id), one('subcategories', entry.subcategory_id), one('registers', entry.register_id)]);
+  return [c, s, r ? 'register: ' + r : null].filter(Boolean);
 }
 
 function notFound() {
