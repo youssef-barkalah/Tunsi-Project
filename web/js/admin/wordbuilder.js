@@ -72,6 +72,7 @@ async function editor(initialId) {
   }
   // headwords of the words this word links to (to show a name instead of an id)
   const names = new Map();
+  const sources = (await db.select('sources', { select: 'id,title,author,is_published', order: 'title.asc' })).data;
   const linkIds = (st.doc.related_words || []).map((r) => r.related_entry_id).filter(Boolean);
   if (linkIds.length) for (const e of (await db.select('entries', { select: 'id,headword', filters: { id: inList(linkIds) } })).data) names.set(e.id, e.headword);
   const readOnly = () => st.status === 'published' && !st.rev;
@@ -201,6 +202,31 @@ async function editor(initialId) {
     return h('div', { class: 'field' }, h('label', { for: cid }, f.label + (f.required ? ' *' : '')), shown, find, list);
   }
 
+  // A source from the Sources screen. Visitors see a source only when it is published there.
+  function sourceControl(row, f, cid, dis) {
+    const sel = h('select', { id: cid }, [h('option', { value: '' }, sources.length ? '(choose a source)' : '(no sources yet: add one in Sources)'),
+      ...sources.map((x) => h('option', { value: x.id }, x.title + (x.author ? ' · ' + x.author : '') + (x.is_published ? '' : ' (not published)')))]);
+    sel.value = row[f.name] || ''; sel.disabled = dis;
+    sel.addEventListener('change', () => { row[f.name] = sel.value || null; touch(); });
+    return h('div', { class: 'field' }, h('label', { for: cid }, f.label + ' *'), sel);
+  }
+
+  // The part of the word the source speaks about: the word itself, or one filled-in row of it.
+  function targetControl(row, f, cid, dis) {
+    const sel = h('select', { id: cid });
+    const fill = () => {
+      clear(sel); sel.appendChild(h('option', { value: '' }, '(choose what it speaks about)'));
+      const groups = new Map();
+      for (const t of W.claimTargets(st.doc)) { if (!groups.has(t.group)) groups.set(t.group, h('optgroup', { label: t.group })); groups.get(t.group).appendChild(h('option', { value: t.value }, t.label)); }
+      for (const g of groups.values()) sel.appendChild(g);
+      sel.value = W.targetValueOf(row);
+    };
+    fill(); sel.disabled = dis;
+    sel.addEventListener('focus', fill); sel.addEventListener('mousedown', fill);   // labels follow what you typed since
+    sel.addEventListener('change', () => { W.applyTarget(row, sel.value, st.doc); touch(); });
+    return h('div', { class: 'field' }, h('label', { for: cid }, f.label + ' *'), sel);
+  }
+
   function rowEditor(section, row, index) {
     const dis = readOnly();
     const visible = section.fields.filter((f) => !f.showIf || f.showIf(row));
@@ -208,6 +234,8 @@ async function editor(initialId) {
       const cid = `wb-${section.table}-${index}-${f.name}`;
       if (f.type === 'region') return regionControl(row, f, cid, dis);
       if (f.type === 'word') return wordControl(row, f, cid, dis);
+      if (f.type === 'source') return sourceControl(row, f, cid, dis);
+      if (f.type === 'claimtarget') return targetControl(row, f, cid, dis);
       // fields that decide which other fields show must redraw the form
       const redrawOn = section.fields.some((g) => g.showIf && /\brow\.|\br\./.test(String(g.showIf)) && String(g.showIf).includes(f.name));
       return control(row, f, { id: cid, redrawOn, dis });
@@ -217,7 +245,7 @@ async function editor(initialId) {
     const advOpen = adv.some((f) => row[f.name] != null && row[f.name] !== '' && row[f.name] !== f.default);
     const details = adv.length ? h('details', advOpen ? { open: true } : null, h('summary', null, 'More options'), ...adv.map(mk)) : null;
     return h('fieldset', { class: 'wb-row' },
-      h('legend', null, section.title.replace(/s$/, '') + ' ' + (index + 1)),
+      h('legend', null, (section.one || section.title.replace(/s$/, '')) + ' ' + (index + 1)),
       h('div', { class: 'wb-grid' }, main), details,
       dis ? null : h('button', { class: 'btn small danger', type: 'button', onclick: () => {
         st.doc[section.table] = st.doc[section.table].filter((r) => r !== row); touch(); drawForm();
@@ -263,17 +291,10 @@ async function editor(initialId) {
       h('div', { class: 'field' }, h('label', { for: 'wb-conf' }, 'Confidence note'), conf));
   }
 
-  function untouchedNote() {
-    const n = (t) => st.doc[t].length;
-    if (!n('entry_source_claims')) return null;
-    return h('div', { class: 'notice info' }, 'This word also has ' + n('entry_source_claims') +
-      ' source claim(s). They are kept as they are and are managed in the Sources screen. A meaning, translation or other row that a source claim points to cannot be removed until the claim is removed.');
-  }
-
   function drawForm() {
     clear(form);
     put(form, readOnly() ? h('div', { class: 'notice info' }, 'This word is published. Editing it creates a draft revision: visitors keep seeing the current version until you publish the revision.') : null,
-      problemsBox, basicsCard(), ...W.SECTIONS.map(sectionCard), untouchedNote());
+      problemsBox, basicsCard(), ...W.SECTIONS.map(sectionCard));
   }
 
   // ---------- side panel: status, featured, revision ----------

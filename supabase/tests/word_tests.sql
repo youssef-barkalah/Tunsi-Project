@@ -99,6 +99,21 @@ select tunsi_tests.is_true('create: ...and left no half-created word', $$(select
 select tunsi_tests.fails('create: the "Other" origin needs a language name',
   $$select public.admin_create_word('{"entry":{"headword":"twbatomic2"},"linguistic_origins":[{"influence":"other"}]}')$$);
 
+-- a source claim on a row created in the SAME document, and "verified" together with that claim
+insert into public.sources (id, title, source_type, is_published) values ('50000000-0000-0000-0000-0000000000f1', 'TEST source for words', 'book', true);
+select tunsi_tests.keep('w2', $$select public.admin_create_word(jsonb_build_object(
+  'entry', jsonb_build_object('headword', 'twb2', 'research_status', 'verified'),
+  'definitions', jsonb_build_array(jsonb_build_object('id', 'd7000000-0000-0000-0000-000000000001', 'sense_number', 1, 'language', 'en', 'definition', 'TEST claimed sense')),
+  'entry_source_claims', jsonb_build_array(jsonb_build_object('source_id', '50000000-0000-0000-0000-0000000000f1', 'field', 'definition',
+      'target_table', 'definitions', 'target_id', 'd7000000-0000-0000-0000-000000000001', 'locator', 'p. 1'))))$$);
+select tunsi_tests.is_true('create: a claim on a row of the same document works, and verified is accepted with its claim',
+  $$(select v->>'status' = 'draft' and v->'document'->'entry'->>'research_status' = 'verified' and jsonb_array_length(v->'document'->'entry_source_claims') = 1
+          and v->'document'->'entry_source_claims'->0->>'target_id' = 'd7000000-0000-0000-0000-000000000001' from tunsi_tests.kv where k = 'w2')$$);
+select tunsi_tests.fails('create: "verified" without any claim is still refused',
+  $$select public.admin_create_word('{"entry":{"headword":"twbnoclaim","research_status":"verified"}}')$$);
+select tunsi_tests.fails('create: a claim pointing at a row that is not in the word is refused',
+  $$select public.admin_create_word('{"entry":{"headword":"twbbadclaim"},"entry_source_claims":[{"source_id":"50000000-0000-0000-0000-0000000000f1","field":"definition","target_table":"definitions","target_id":"d7000000-0000-0000-0000-0000000000ee"}]}')$$);
+
 -- save a draft word directly
 select tunsi_tests.keep('w1b', format($f$select public.admin_save_word(%L::uuid, %L::jsonb)$f$,
   (select v->>'id' from tunsi_tests.kv where k = 'w1'),

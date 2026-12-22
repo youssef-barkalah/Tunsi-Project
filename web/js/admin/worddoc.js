@@ -35,7 +35,7 @@ export const SECTIONS = [
     { name: 'term', label: 'Word', type: 'text', tunsi: true, required: true },
     { name: 'notes', label: 'Notes', type: 'text', advanced: true },
   ] },
-  { table: 'related_words', title: 'Links to other words', addLabel: 'Link a word', core: ['related_entry_id'], fields: [
+  { table: 'related_words', title: 'Links to other words', one: 'Link', addLabel: 'Link a word', core: ['related_entry_id'], fields: [
     { name: 'relation', label: 'Relation', type: 'select', default: 'related', options: [['related', 'Related'], ['synonym', 'Synonym'], ['antonym', 'Antonym'], ['derived_from', 'Derived from'], ['variant_of', 'Variant of']] },
     { name: 'related_entry_id', label: 'Word', type: 'word', required: true },
   ] },
@@ -60,6 +60,13 @@ export const SECTIONS = [
     { name: 'ipa', label: 'IPA', type: 'text', advanced: true },
     { name: 'notes', label: 'Notes', type: 'text', advanced: true },
   ] },
+  { table: 'entry_source_claims', title: 'Sources for this word', one: 'Source', addLabel: 'Add a source', core: ['source_id'], fields: [
+    { name: 'source_id', label: 'Source', type: 'source', required: true },
+    { name: 'field', label: 'What it speaks about', type: 'claimtarget', required: true },
+    { name: 'support', label: 'The source…', type: 'select', default: 'supports', options: [['supports', 'supports it'], ['partially_supports', 'partially supports it'], ['disputes', 'disputes it']] },
+    { name: 'locator', label: 'Page or section', type: 'text' },
+    { name: 'note', label: 'Note', type: 'text', advanced: true },
+  ] },
   { table: 'linguistic_origins', title: 'Origins', addLabel: 'Add an origin', core: ['source_form', 'etymology', 'historical_note', 'other_language_name'], alsoFilled: (r) => !!r.influence && r.influence !== 'unknown', fields: [
     { name: 'influence', label: 'Origin', type: 'select', default: 'unknown', options: [['unknown', 'Unknown'], ['arabic', 'Arabic'], ['amazigh', 'Amazigh'], ['french', 'French'],
       ['italian', 'Italian'], ['turkish', 'Turkish'], ['spanish', 'Spanish'], ['maltese', 'Maltese'], ['english', 'English'], ['other', 'Other']] },
@@ -71,6 +78,28 @@ export const SECTIONS = [
     { name: 'info_type', label: 'Kind of information', type: 'select', options: INFO, default: 'historical_hypothesis', advanced: true },
   ] },
 ];
+
+// ---- source claims: which part of the word a source speaks about ----
+export const HEADWORD_TARGETS = [['headword', 'The headword (its spelling)'], ['part_of_speech', 'The word class'], ['grammar', 'Grammatical information'], ['other', 'The word in general']];
+const FIELD_FOR = { alternative_spellings: 'alternative_spelling', definitions: 'definition', examples: 'example', translations: 'translation', pronunciations: 'pronunciation',
+  linguistic_origins: 'origin', regional_variations: 'regional_variation', related_words: 'related_word' };
+const SINGULAR = { alternative_spellings: 'Spelling', definitions: 'Meaning', examples: 'Example', translations: 'Translation', pronunciations: 'Pronunciation', linguistic_origins: 'Origin', regional_variations: 'Regional variant', related_words: 'Link' };
+const snippet = (r) => String(r.definition ?? r.text ?? r.sentence ?? r.spelling ?? r.ipa ?? r.form ?? r.source_form ?? r.other_language_name ?? r.relation ?? '').trim().slice(0, 40);
+
+/** What a claim may point at: the word's own fields, or a row of the word that is filled in. [{value,label,group,field,table,id}] */
+export function claimTargets(doc) {
+  const out = HEADWORD_TARGETS.map(([f, label]) => ({ value: 'f:' + f, label, group: 'The word', field: f, table: null, id: null }));
+  for (const [table, field] of Object.entries(FIELD_FOR)) {
+    (doc[table] || []).filter((r) => rowFilled(table, r)).forEach((r, i) =>
+      out.push({ value: 't:' + table + ':' + r.id, label: SINGULAR[table] + ' ' + (i + 1) + (snippet(r) ? ': ' + snippet(r) : ''), group: SINGULAR[table] + 's', field, table, id: r.id }));
+  }
+  return out;
+}
+export const targetValueOf = (row) => (!row.field ? '' : row.target_table && row.target_id ? 't:' + row.target_table + ':' + row.target_id : 'f:' + row.field);
+export function applyTarget(row, value, doc) {
+  const t = claimTargets(doc).find((x) => x.value === value);
+  row.field = t ? t.field : null; row.target_table = t ? t.table : null; row.target_id = t ? t.id : null;
+}
 
 export function emptyDoc() {
   const d = { entry: { headword: '', category_id: null, subcategory_id: null, register_id: null, research_status: 'needs_research', confidence_note: null } };
@@ -128,6 +157,9 @@ export function validateDoc(doc) {
       }
     });
   }
+  const live = new Set(); for (const t of Object.keys(c)) if (Array.isArray(c[t])) for (const r of c[t]) if (r.id) live.add(t + ':' + r.id);
+  c.entry_source_claims.forEach((r, i) => { if (r.target_table && r.target_id && !live.has(r.target_table + ':' + r.target_id))
+    problems.push({ path: 'entry_source_claims.' + i + '.field', message: 'Sources for this word ' + (i + 1) + ': the part it speaks about was removed or left blank. Choose another part or remove this source.' }); });
   const senses = new Set();
   for (const r of c.definitions) { const k = r.sense_number + '/' + r.language; if (senses.has(k)) problems.push({ path: 'definitions', message: 'Two meanings share the same sense number and language (' + k + ').' }); senses.add(k); }
   return problems;

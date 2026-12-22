@@ -1,7 +1,7 @@
 // Unit tests for web/js/admin/worddoc.js (pure). Run: node tests/node/worddoc_test.mjs
 // All words and sentences below are obviously fake placeholders.
 import assert from 'node:assert/strict';
-import { emptyDoc, cleanDoc, validateDoc, newRow, rowFilled, docsEqual, diffLines, fromServer, CHILD_TABLES, SECTIONS } from '../../web/js/admin/worddoc.js';
+import { claimTargets, applyTarget, targetValueOf, emptyDoc, cleanDoc, validateDoc, newRow, rowFilled, docsEqual, diffLines, fromServer, CHILD_TABLES, SECTIONS } from '../../web/js/admin/worddoc.js';
 
 let passed = 0;
 const t = (name, fn) => { try { fn(); passed++; console.log('PASS', name); } catch (e) { console.log('FAIL', name, '\n  ', e.message); process.exitCode = 1; } };
@@ -72,6 +72,24 @@ t('a link to another word needs a chosen word; a blank link row is dropped', () 
   const d = emptyDoc(); d.entry.headword = 'x'; d.related_words = [{ id: 'a', relation: 'related' }];
   assert.equal(cleanDoc(d).related_words.length, 0); assert.deepEqual(validateDoc(d), []);
   d.related_words = [{ id: 'a', relation: 'synonym', related_entry_id: 'some-word-id' }]; assert.equal(cleanDoc(d).related_words.length, 1);
+});
+t('claim targets: the word itself plus every filled-in row (never a blank row)', () => {
+  const d = emptyDoc(); d.definitions = [{ id: 'd1', definition: 'TEST a' }, newRow('definitions')]; d.translations = [{ id: 't1', language: 'en', text: 'TEST b' }];
+  const v = claimTargets(d).map((x) => x.value);
+  assert.ok(v.includes('f:headword') && v.includes('t:definitions:d1') && v.includes('t:translations:t1')); assert.equal(v.filter((x) => x.startsWith('t:definitions')).length, 1);
+});
+t('applyTarget / targetValueOf: a row target sets table, id and the matching field; a word-level target has no row', () => {
+  const d = emptyDoc(); d.definitions = [{ id: 'd1', definition: 'TEST a' }]; const row = {};
+  applyTarget(row, 't:definitions:d1', d); assert.deepEqual([row.field, row.target_table, row.target_id], ['definition', 'definitions', 'd1']); assert.equal(targetValueOf(row), 't:definitions:d1');
+  applyTarget(row, 'f:headword', d); assert.deepEqual([row.field, row.target_table, row.target_id], ['headword', null, null]); assert.equal(targetValueOf(row), 'f:headword');
+  applyTarget(row, '', d); assert.equal(row.field, null); assert.equal(targetValueOf(row), '');
+});
+t('validate: a source claim needs a source and a target; one pointing at a removed row is reported', () => {
+  const d = emptyDoc(); d.entry.headword = 'x'; d.entry_source_claims = [{ id: 'c', support: 'supports', source_id: 's' }];
+  assert.ok(validateDoc(d).some((p) => p.path === 'entry_source_claims.0.field'));
+  d.entry_source_claims = [{ id: 'c', source_id: 's', field: 'definition', target_table: 'definitions', target_id: 'gone' }];
+  assert.ok(validateDoc(d)[0].message.includes('removed'));
+  d.definitions = [{ id: 'gone', definition: 'TEST' }]; assert.deepEqual(validateDoc(d), []);
 });
 t('diffLines: readable lines for entry, added, removed, changed', () => {
   const lines = diffLines({ entry: { research_status: { old: 'needs_research', new: 'verified' } }, tables: {

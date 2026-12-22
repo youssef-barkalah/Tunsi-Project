@@ -14,9 +14,10 @@ Browser: lists 11 (new), Word Builder 43 (3 new link checks), dictionary 24, smo
 
 ## Not tested / known limits
 - The real Supabase project; Safari/iPhone; screen readers.
-- Source claims still have no editor inside the Word Builder: they stay in the Sources screen, and a row that a claim points to cannot be removed until the claim is removed.
+- Source claims are now edited inside the Word Builder ("Sources for this word"): pick a source, then the exact part it supports (the headword, a spelling, a meaning, an example, a translation, a pronunciation, an origin, a regional note or a link). Removing or blanking a row that a claim points to is reported on screen until the claim is removed. Claims are saved with the word document, so on a published word they go through a draft revision like everything else.
+- Not tested: the claim editor against the real Supabase project (0006-0010 are not applied) and on iPhone Safari. Locally tested: the pure logic (21 Node checks), the editor against a mock API (47 browser checks), and the database side (26 word tests, including a claim on a row created in the same document).
 - Subcategories cannot be moved to another word class (words using them would break); create a new one instead.
 - No drag-and-drop ordering (use the Order number).
 
 ## Next
-Source claims inside the Word Builder (attach a source to a specific field or row), then Stage 5 (rules manager, articles, research/sources). Verbs stay on hold until you send the rules and worked examples.
+Stage 5 (rules manager, articles, research/sources). Verbs stay on hold until you send the rules and worked examples.

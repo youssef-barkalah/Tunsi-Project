@@ -193,6 +193,23 @@ def main():
         check('link: saved as a relation + the other word\'s id', len(lk) == 1 and lk[0]['relation'] == 'synonym' and lk[0]['related_entry_id'] and lk[0]['id'])
         page.click('fieldset:has(#wb-related_words-0-related_entry_id) button:has-text("Remove")'); page.click('button:has-text("Save")'); page.wait_for_selector('.wb-status:has-text("Saved at")')
 
+        # ---- source claim attached to one meaning
+        page.click('button:has-text("+ Add a source")')
+        opts = page.eval_on_selector_all('#wb-entry_source_claims-0-source_id option', 'els => els.map(e => e.textContent)')
+        check('source: the source list comes from the Sources screen', len(opts) > 1, opts)
+        page.select_option('#wb-entry_source_claims-0-source_id', index=1)
+        page.focus('#wb-entry_source_claims-0-field')
+        tl = page.eval_on_selector_all('#wb-entry_source_claims-0-field option', 'els => els.map(e => e.textContent)')
+        check('source: "what it speaks about" offers the word itself and each filled-in meaning', any('headword' in t for t in tl) and any(t.startswith('Meaning 1: TEST autosaved') for t in tl), tl)
+        page.select_option('#wb-entry_source_claims-0-field', label=[t for t in tl if t.startswith('Meaning 1')][0]); page.fill('#wb-entry_source_claims-0-locator', 'p. 12')
+        page.click('button:has-text("Save")'); page.wait_for_selector('.wb-status:has-text("Saved at")')
+        cl = calls('admin_save_word')[-1]['p_payload']; c0 = cl['entry_source_claims'][0]; d0 = cl['definitions'][0]
+        check('source: saved as a claim on that exact meaning (table, id and field agree), with the page', c0['target_table'] == 'definitions' and c0['target_id'] == d0['id'] and c0['field'] == 'definition' and c0['locator'] == 'p. 12' and c0['support'] == 'supports', c0)
+        page.click('fieldset:has(#wb-definitions-0-definition) button:has-text("Remove")'); page.click('button:has-text("Save")'); page.wait_for_selector('.notice.error', timeout=3000)
+        check('source: removing a meaning that a source points to is explained on screen, nothing sent', 'removed or left blank' in page.inner_text('.notice.error'))
+        page.click('fieldset:has(#wb-entry_source_claims-0-source_id) button:has-text("Remove")'); page.click('button:has-text("Save")'); page.wait_for_selector('.wb-status:has-text("Saved at")')
+        page.click('button:has-text("+ Add a meaning")'); page.fill('#wb-definitions-0-definition', 'TEST meaning again'); page.click('button:has-text("Save")'); page.wait_for_selector('.wb-status:has-text("Saved at")')
+
         # ---- publish the draft word
         page.click('button:has-text("Publish word")'); page.wait_for_selector('button:has-text("Edit (start a draft revision)")', timeout=5000)
         check('publish word: status patched to published', row_of(eid)['status'] == 'published')
