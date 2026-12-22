@@ -181,6 +181,18 @@ def main():
         page.click('fieldset:has(#wb-related_terms-0-term) button:has-text("Remove")'); page.click('button:has-text("Save")'); page.wait_for_selector('.wb-status:has-text("Saved at")')
         check('remove: a removed row is simply absent from the next save', calls('admin_save_word')[-1]['p_payload']['related_terms'] == [])
 
+        # ---- link to another word (picker searches headwords, excludes the word itself)
+        page.click('button:has-text("+ Link a word")'); page.fill('#wb-related_words-0-related_entry_id', 'TEST')
+        page.wait_for_selector('#wb-related_words-0-related_entry_id ~ ul button', timeout=3000)
+        offered = page.locator('#wb-related_words-0-related_entry_id ~ ul button').all_inner_texts()
+        check('link: the picker offers other words and never the word itself', offered and not any(o.startswith('tfakeword') for o in offered), offered)
+        page.click('#wb-related_words-0-related_entry_id ~ ul button >> nth=0'); page.select_option('#wb-related_words-0-relation', 'synonym')
+        check('link: chosen word is shown by name', 'TEST' in page.inner_text('#wb-related_words-0-related_entry_id-name'))
+        page.click('button:has-text("Save")'); page.wait_for_selector('.wb-status:has-text("Saved at")')
+        lk = calls('admin_save_word')[-1]['p_payload']['related_words']
+        check('link: saved as a relation + the other word\'s id', len(lk) == 1 and lk[0]['relation'] == 'synonym' and lk[0]['related_entry_id'] and lk[0]['id'])
+        page.click('fieldset:has(#wb-related_words-0-related_entry_id) button:has-text("Remove")'); page.click('button:has-text("Save")'); page.wait_for_selector('.wb-status:has-text("Saved at")')
+
         # ---- publish the draft word
         page.click('button:has-text("Publish word")'); page.wait_for_selector('button:has-text("Edit (start a draft revision)")', timeout=5000)
         check('publish word: status patched to published', row_of(eid)['status'] == 'published')

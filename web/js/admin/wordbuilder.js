@@ -5,7 +5,7 @@
 //    "Publish revision" is pressed. The database refuses any other change to a published word.
 // This file never invents Tunsi content: it only shapes what the administrator types.
 import { h, clear, toast, append } from '../util.js';
-import { db, eq, ilike } from '../api.js';
+import { db, eq, ilike, inList } from '../api.js';
 import { go } from '../router.js';
 import { statusBadge, researchBadge } from '../ui.js';
 import { guarded, friendlyError, confirmTyped, loadAllowedChars } from './forms.js';
@@ -70,6 +70,10 @@ async function editor(initialId) {
     st.status = w.status; st.featured = !!w.is_featured; st.rev = w.revision || null;
     st.doc = W.fromServer(st.rev ? st.rev.payload : w.document);
   }
+  // headwords of the words this word links to (to show a name instead of an id)
+  const names = new Map();
+  const linkIds = (st.doc.related_words || []).map((r) => r.related_entry_id).filter(Boolean);
+  if (linkIds.length) for (const e of (await db.select('entries', { select: 'id,headword', filters: { id: inList(linkIds) } })).data) names.set(e.id, e.headword);
   const readOnly = () => st.status === 'published' && !st.rev;
   const allowedP = loadAllowedChars();
 
@@ -174,12 +178,36 @@ async function editor(initialId) {
     return h('div', { class: 'field' }, h('label', { for: cid + '-id' }, f.label + (f.required ? ' *' : '')), h('div', { class: 'row' }, sel, text));
   }
 
+  // Pick another word by searching its headword (a link, never a copy).
+  function wordControl(row, f, cid, dis) {
+    const shown = h('div', { class: 'muted', id: cid + '-name' }, row[f.name] ? (names.get(row[f.name]) || 'linked word') : '(no word chosen)');
+    const find = h('input', { id: cid, type: 'search', placeholder: 'Search a headword to link…', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-describedby': cid + '-name' });
+    const list = h('ul', { class: 'list-plain' });
+    if (dis) find.disabled = true;
+    let t = null;
+    find.addEventListener('input', () => {
+      clearTimeout(t);
+      t = setTimeout(async () => {
+        clear(list); const q = find.value.trim(); if (!q) return;
+        const filters = { headword: ilike(q) }; if (id) filters.id = 'neq.' + id;
+        try {
+          const { data } = await db.select('entries', { select: 'id,headword,status', filters, order: 'headword.asc', limit: 8 });
+          put(list, ...(data.length ? data.map((e) => h('li', null, h('button', { class: 'btn small', type: 'button', onclick: () => {
+            row[f.name] = e.id; names.set(e.id, e.headword); shown.textContent = e.headword + (e.status === 'published' ? '' : ' (not published: visitors will not see this link)'); clear(list); find.value = ''; touch();
+          } }, e.headword + ' · ' + e.status))) : [h('li', { class: 'muted small' }, 'No word found.')]));
+        } catch (err) { put(list, h('li', { class: 'muted small' }, friendlyError(err))); }
+      }, 250);
+    });
+    return h('div', { class: 'field' }, h('label', { for: cid }, f.label + (f.required ? ' *' : '')), shown, find, list);
+  }
+
   function rowEditor(section, row, index) {
     const dis = readOnly();
     const visible = section.fields.filter((f) => !f.showIf || f.showIf(row));
     const mk = (f) => {
       const cid = `wb-${section.table}-${index}-${f.name}`;
       if (f.type === 'region') return regionControl(row, f, cid, dis);
+      if (f.type === 'word') return wordControl(row, f, cid, dis);
       // fields that decide which other fields show must redraw the form
       const redrawOn = section.fields.some((g) => g.showIf && /\brow\.|\br\./.test(String(g.showIf)) && String(g.showIf).includes(f.name));
       return control(row, f, { id: cid, redrawOn, dis });
@@ -237,9 +265,9 @@ async function editor(initialId) {
 
   function untouchedNote() {
     const n = (t) => st.doc[t].length;
-    if (!n('entry_source_claims') && !n('related_words')) return null;
-    return h('div', { class: 'notice info' }, 'This word also has ' + n('entry_source_claims') + ' source claim(s) and ' + n('related_words') +
-      ' link(s) to other words. They are kept as they are and are managed in the Sources screen. A meaning, translation or other row that a source claim points to cannot be removed until the claim is removed.');
+    if (!n('entry_source_claims')) return null;
+    return h('div', { class: 'notice info' }, 'This word also has ' + n('entry_source_claims') +
+      ' source claim(s). They are kept as they are and are managed in the Sources screen. A meaning, translation or other row that a source claim points to cannot be removed until the claim is removed.');
   }
 
   function drawForm() {

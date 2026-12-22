@@ -8,7 +8,7 @@ import { errorPanel } from '../router.js';
 import { friendlyError, guarded } from './forms.js';
 
 const SECTIONS = [
-  ['', 'Overview'], ['words', 'Words'], ['entries', 'Entries (classic)'], ['sources', 'Sources'], ['orthography', 'Orthography'],
+  ['', 'Overview'], ['words', 'Words'], ['entries', 'Entries (classic)'], ['lists', 'Lists'], ['sources', 'Sources'], ['orthography', 'Orthography'],
   ['research', 'Research'], ['history', 'History'], ['backup', 'Backup'], ['account', 'Account'],
 ];
 
@@ -34,6 +34,7 @@ export async function adminRoute(ctx) {
   switch (section) {
     case '': body = overviewView(overview); break;
     case 'words': body = await (await import('./wordbuilder.js')).wordsSection(ctx); break;
+    case 'lists': body = await (await import('./lists.js')).listsSection(ctx); break;
     case 'entries': body = await (await import('./entries.js')).entriesSection(ctx); break;
     case 'sources': body = await (await import('./sources.js')).sourcesSection(ctx); break;
     case 'orthography': body = await (await import('./orthography.js')).orthographySection(ctx); break;

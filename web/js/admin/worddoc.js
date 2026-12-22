@@ -35,6 +35,10 @@ export const SECTIONS = [
     { name: 'term', label: 'Word', type: 'text', tunsi: true, required: true },
     { name: 'notes', label: 'Notes', type: 'text', advanced: true },
   ] },
+  { table: 'related_words', title: 'Links to other words', addLabel: 'Link a word', core: ['related_entry_id'], fields: [
+    { name: 'relation', label: 'Relation', type: 'select', default: 'related', options: [['related', 'Related'], ['synonym', 'Synonym'], ['antonym', 'Antonym'], ['derived_from', 'Derived from'], ['variant_of', 'Variant of']] },
+    { name: 'related_entry_id', label: 'Word', type: 'word', required: true },
+  ] },
   { table: 'examples', title: 'Examples', addLabel: 'Add an example', core: ['sentence'], fields: [
     { name: 'sentence', label: 'Example sentence', type: 'textarea', tunsi: true, required: true },
     { name: 'notes', label: 'Notes', type: 'text', advanced: true },

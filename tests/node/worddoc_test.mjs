@@ -68,6 +68,11 @@ t('rowFilled / docsEqual ignore blank rows and whitespace', () => {
 t('an origin with only a chosen origin (e.g. English) counts as filled in; the default Unknown does not', () => {
   assert.equal(rowFilled('linguistic_origins', { influence: 'english' }), true); assert.equal(rowFilled('linguistic_origins', newRow('linguistic_origins')), false);
 });
+t('a link to another word needs a chosen word; a blank link row is dropped', () => {
+  const d = emptyDoc(); d.entry.headword = 'x'; d.related_words = [{ id: 'a', relation: 'related' }];
+  assert.equal(cleanDoc(d).related_words.length, 0); assert.deepEqual(validateDoc(d), []);
+  d.related_words = [{ id: 'a', relation: 'synonym', related_entry_id: 'some-word-id' }]; assert.equal(cleanDoc(d).related_words.length, 1);
+});
 t('diffLines: readable lines for entry, added, removed, changed', () => {
   const lines = diffLines({ entry: { research_status: { old: 'needs_research', new: 'verified' } }, tables: {
     definitions: { added: [{ definition: 'NEW' }], removed: [{ definition: 'OLD' }], changed: [{ id: 'x', fields: { definition: { old: 'a', new: 'b' } } }] },
